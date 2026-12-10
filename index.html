@@ -241,7 +241,11 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
   main{padding:0}
   main>.wrap{padding:0;max-width:none;margin:0}
   .view{display:none!important}
-  #v-print{display:block!important}
+  body:not(.rep-print) #v-print{display:block!important}
+  body.rep-print #v-report{display:block!important;page:rep}
+  #v-report .pagehead,#v-report .rep-ctl{display:none!important}
+  #v-report .sheetwrap{background:none;padding:0;border:0;border-radius:0;overflow:visible}
+  .rep{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}
   #v-print .pagehead,#v-print .printbar,#v-print .printhelp{display:none!important}
   .sheetwrap{background:none;padding:0;border:0;border-radius:0;overflow:visible}
   .sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0;height:auto;break-inside:avoid;page-break-inside:avoid;page-break-after:avoid}
@@ -357,6 +361,28 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--green-950);color:#fff;padding:10px 18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.25);font-weight:600;z-index:99;display:none}
 .busy{position:fixed;inset:0;background:rgba(14,61,20,.18);display:none;place-items:center;z-index:200;cursor:progress}
 .busy.on{display:grid}
+/* รายงานการลา — แผ่น A4 แนวนอน */
+@page rep{size:A4 landscape;margin:10mm 10mm 12mm 12mm}
+.rep{width:297mm;min-height:150mm;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:10mm 10mm 12mm 12mm;
+  font-family:"TH SarabunIT๙","TH SarabunIT9","TH Sarabun New","Sarabun",sans-serif;font-size:14pt;line-height:1.2;color:#000}
+.rep .rh{text-align:center;margin-bottom:3mm}.rep .rh b{font-size:17pt;display:block}
+.rep .rmeta{font-size:12.5pt;margin-bottom:2.5mm}
+.rep table{width:100%;border-collapse:collapse;margin-bottom:4mm}
+.rep th,.rep td{border:1px solid #000;padding:.6mm 1.5mm;vertical-align:top}
+.rep th{font-weight:700;text-align:center;background:#f1f1ec;font-size:13pt}
+.rep td.n{text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rep td.z{color:#999}
+.rep tr.g td{background:#f6f5ee;font-weight:700}
+.rep tfoot td{font-weight:700;background:#f1f1ec}
+.rep thead{display:table-header-group}.rep tr{break-inside:avoid;page-break-inside:avoid}
+.rep small{font-size:11.5pt;color:#333}
+.rep .rsig{margin-top:8mm;display:flex;justify-content:flex-end;text-align:center;break-inside:avoid}
+.rep .rfoot{font-size:11pt;color:#444;margin-top:2mm}
+.rep-pick{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:12px;padding:4px 0}
+.rep-pick label{display:flex;gap:10px;align-items:center;padding:6px 12px;cursor:pointer;border-bottom:1px solid #f1f2ec}
+.rep-pick label:hover{background:var(--green-50)}
+.rep-pick .av2{width:28px;height:28px;flex:none}.rep-pick .av2 svg{width:100%;height:100%}
+.rep-pick .grp2{padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--gold-ink);background:#fcfbf6}
 .busy>div{background:#fff;border:1px solid var(--line,#ddd);padding:14px 22px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -409,6 +435,7 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
   <button data-v="new" data-roles="checker user"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-label-checker="บันทึกใบลา" data-label-user="ยื่นใบลา">บันทึกใบลา</span></button>
   <button data-v="track" data-roles="checker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>ติดตามผลอนุมัติ <span class="badge" id="pendBadge">0</span></button>
   <button data-v="print" data-roles="checker user"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์แบบฟอร์ม</button>
+  <button data-v="report" data-roles="checker user"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-label-checker="รายงานการลา" data-label-user="รายงานการลาของฉัน">รายงานการลา</span></button>
   <button data-v="manage" data-roles="checker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>จัดการข้อมูล</button>
 </div></nav>
 
@@ -503,6 +530,52 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
     <b>ตั้งค่าการพิมพ์ให้ได้ 1 หน้า:</b> ขนาดกระดาษ <b>A4</b> · แนวตั้ง · มาตราส่วน <b>100% (ค่าเริ่มต้น)</b> ไม่เลือก "พอดีหน้ากระดาษ" · <b>ปิด "หัวกระดาษและท้ายกระดาษ" (Headers and footers)</b>
     · แนะนำพิมพ์จาก Google Chrome หรือ Microsoft Edge ซึ่งมีหน้าตัวอย่างก่อนพิมพ์ · ตัวอักษรสีน้ำเงินคือข้อมูลที่ระบบเติม เวลาพิมพ์เป็นสีดำ</div></div>
   <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
+</section>
+
+<!-- ============ REPORT ============ -->
+<section class="view" id="v-report">
+  <div class="pagehead"><div><h2>รายงานการลา</h2><p>เลือกช่วงวันที่และบุคลากร แล้วพิมพ์ บันทึกเป็น PDF หรือส่งออกไปเปิดใน Excel</p><div class="goldrule"></div></div></div>
+  <div class="card rep-ctl" style="margin-bottom:16px"><div class="bd">
+    <div class="row2">
+      <div class="field"><label for="rFrom">ตั้งแต่วันที่</label><input type="date" class="inp" id="rFrom"></div>
+      <div class="field"><label for="rTo">ถึงวันที่</label><input type="date" class="inp" id="rTo"></div>
+    </div>
+    <div class="field"><div class="seg" id="rQuick">
+      <label><input type="radio" name="rQ" value="fy"><span>ปีงบประมาณนี้</span></label>
+      <label><input type="radio" name="rQ" value="pfy"><span>ปีงบประมาณที่แล้ว</span></label>
+      <label><input type="radio" name="rQ" value="m"><span>เดือนนี้</span></label>
+      <label><input type="radio" name="rQ" value="pm"><span>เดือนที่แล้ว</span></label>
+      <label><input type="radio" name="rQ" value="cy"><span>ปี พ.ศ. นี้ (ม.ค.–ธ.ค.)</span></label></div></div>
+    <div id="rScopeBox">
+      <div class="field"><label>บุคลากร</label><div class="seg">
+        <label><input type="radio" name="rScope" value="grp" checked><span>ทั้งหมด / ตามกอง / ตามประเภท</span></label>
+        <label><input type="radio" name="rScope" value="pick"><span>เลือกรายคน</span></label></div></div>
+      <div class="row2" id="rGrp">
+        <div class="field"><label for="rDiv">กอง/สำนัก</label><select class="inp" id="rDiv"></select></div>
+        <div class="field"><label for="rType">ประเภทบุคลากร</label><select class="inp" id="rType"><option value="">ทุกประเภท</option><option>พนักงานเทศบาล</option><option>ลูกจ้างประจำ</option><option>พนักงานจ้างตามภารกิจ</option><option>พนักงานจ้างทั่วไป</option></select></div>
+      </div>
+      <div id="rPick" style="display:none">
+        <div class="field"><div class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="rq" placeholder="ค้นหาชื่อ ตำแหน่ง หรือกอง แล้วติ๊กเลือก"></div></div>
+        <div class="rep-pick" id="rPickList"></div>
+        <div class="btns" style="margin-top:8px"><span class="note" id="rPickN"></span><button type="button" class="btn ghost sm" id="rPickAll">เลือกทุกคนที่แสดง</button><button type="button" class="btn ghost sm" id="rPickNone">ล้างที่เลือก</button></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>ประเภทการลา</label><div class="seg" id="rTypes"></div></div>
+      <div class="field"><label>นับใบลาที่</label><div class="seg">
+        <label><input type="radio" name="rSt" value="ok" checked><span>อนุญาตแล้ว</span></label>
+        <label><input type="radio" name="rSt" value="wait"><span>อนุญาตแล้ว + รอผลอนุมัติ</span></label></div></div>
+    </div>
+    <div class="field"><div class="seg">
+      <label><input type="checkbox" id="rDetail"><span>แสดงรายการลาแต่ละครั้ง</span></label>
+      <label id="rOnlyLb"><input type="checkbox" id="rOnly" checked><span>แสดงเฉพาะคนที่มีการลา</span></label></div></div>
+    <div class="btns">
+      <button class="btn pri" id="rPrint"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์ (A4 แนวนอน)</button>
+      <button class="btn ghost" id="rPdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 15h6M12 12v6"/></svg>บันทึกเป็น PDF</button>
+      <button class="btn gold" id="rCsv"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>ส่งออก Excel</button>
+    </div>
+  </div></div>
+  <div class="sheetwrap"><div class="rep" id="repOut"></div></div>
 </section>
 
 <!-- ============ MANAGE ============ -->
@@ -676,6 +749,7 @@ function refreshAll(){
   if($("#fPerson").value)onPerson();
   renderPerson();
   if(curView==="print")renderPrint();
+  if(curView==="report")renderReport();
 }
 // ช่องกรอกข้อความ (ใช้แทน prompt ของเบราว์เซอร์)
 function ask(title,label){return new Promise(res=>{$("#askTitle").textContent=title;$("#askLb").textContent=label||"เหตุผล";$("#askInp").value="";$("#askErr").textContent="";
@@ -768,6 +842,7 @@ function go(v,push=true){
   if(v==="manage") renderManage();
   if(v==="track") renderTrack();
   if(v==="home") renderHome();
+  if(v==="report") renderReport();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 window.addEventListener("popstate",e=>{
@@ -1221,6 +1296,129 @@ $("#pSel").onchange=e=>{printNo=e.target.value;renderPrint()};
 // รอบแรก: ใช้หน้าต่างพิมพ์ของเบราว์เซอร์ → เลือกเครื่องพิมพ์ "Save as PDF" / "Microsoft Print to PDF"
 // (รอบถัดไป: สร้าง PDF ฝั่งเซิร์ฟเวอร์และเก็บสำเนาใบลาที่อนุญาตแล้วไป OneDrive)
 $("#btnPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(()=>window.print(),600)};
+
+/* ================= รายงานการลาตามช่วงวันที่ =================
+   นับวันลาเฉพาะส่วนที่อยู่ในช่วงวันที่เลือก (ใบลาคาบเกี่ยวช่วง → นับเฉพาะวันในช่วง)
+   ผู้ลาทั่วไปเห็นได้เฉพาะของตัวเอง (เซิร์ฟเวอร์ส่งเฉพาะข้อมูลของผู้ลาอยู่แล้ว และกรองซ้ำที่นี่) */
+const RP={pick:new Set(),init:false};
+const RTYPES=["sick","biz","vac","mat","ord"];
+function rpRange(k){
+  const y=TODAY.getFullYear(),m=TODAY.getMonth(),fy=CUR_FY()-543;
+  const ymd=(Y,M,D)=>iso(new Date(Y,M,D));
+  return {fy:[`${fy-1}-10-01`,`${fy}-09-30`],pfy:[`${fy-2}-10-01`,`${fy-1}-09-30`],
+    m:[ymd(y,m,1),ymd(y,m+1,0)],pm:[ymd(y,m-1,1),ymd(y,m,0)],cy:[`${y}-01-01`,`${y}-12-31`]}[k];
+}
+function rpInit(){
+  if(RP.init)return;RP.init=true;
+  $("#rTypes").innerHTML=RTYPES.map(k=>`<label><input type="checkbox" value="${k}" checked><span>${TYPES[k].n}</span></label>`).join("");
+  const [f,t]=rpRange("fy");$("#rFrom").value=f;$("#rTo").value=t;$("input[name=rQ][value=fy]").checked=true;
+  $$("input[name=rQ]").forEach(r=>r.onchange=()=>{const [a,b]=rpRange(r.value);$("#rFrom").value=a;$("#rTo").value=b;renderReport()});
+  ["#rFrom","#rTo"].forEach(s=>$(s).addEventListener("change",()=>{$$("input[name=rQ]").forEach(r=>r.checked=false);renderReport()}));
+  $$("#v-report .rep-ctl input:not([name=rQ]):not(#rq), #v-report .rep-ctl select").forEach(el=>el.addEventListener("change",renderReport));
+  $("#rq").addEventListener("input",rpPickList);
+  $("#rPickAll").onclick=()=>{$$("#rPickList input").forEach(i=>RP.pick.add(+i.value));rpPickList();renderReport()};
+  $("#rPickNone").onclick=()=>{RP.pick.clear();rpPickList();renderReport()};
+  $("#rPrint").onclick=()=>window.print();
+  $("#rPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(()=>window.print(),600)};
+  $("#rCsv").onclick=rpCsv;
+}
+function rpPickList(){
+  const raw=$("#rq").value.trim(),q=normName(raw),groups={};
+  P.filter(p=>!raw||normName(p.name).includes(q)||p.pos.includes(raw)||p.div.includes(raw)).forEach(p=>(groups[p.type]??=[]).push(p));
+  $("#rPickList").innerHTML=Object.entries(groups).map(([g,ps])=>`<div class="grp2">${esc(g)} · ${ps.length}</div>`+ps.map(p=>`<label><input type="checkbox" value="${p.id}" ${RP.pick.has(p.id)?"checked":""}><span class="av2">${avatar(p)}</span><span><b>${esc(p.name)}</b> <span class="note">${esc(p.pos)} · ${esc(p.div)}</span></span></label>`).join("")).join("")||`<p class="note" style="padding:8px 12px">ไม่พบรายชื่อ</p>`;
+  $$("#rPickList input").forEach(i=>i.onchange=()=>{i.checked?RP.pick.add(+i.value):RP.pick.delete(+i.value);$("#rPickN").textContent=`เลือกแล้ว ${RP.pick.size} คน`;renderReport()});
+  $("#rPickN").textContent=`เลือกแล้ว ${RP.pick.size} คน`;
+}
+// คำนวณรายงาน → {f,t,types,people:[{p,s:{k:{n,d}},tot:{n,d},items:[{x,d}]}],scopeTxt,stTxt}
+function rpData(){
+  const f=$("#rFrom").value,t=$("#rTo").value;
+  const types=$$("#rTypes input:checked").map(i=>i.value);
+  const withWait=$("input[name=rSt]:checked").value==="wait";
+  const chk=ROLE==="checker", scope=chk?$("input[name=rScope]:checked").value:"me";
+  const dv=$("#rDiv").value, ty=$("#rType").value;
+  let people, scopeTxt;
+  if(scope==="me"){people=P.filter(p=>p.id===ME);scopeTxt=people[0]?people[0].name:""}
+  else if(scope==="pick"){people=P.filter(p=>RP.pick.has(p.id));scopeTxt=`เลือกรายคน ${people.length} คน`}
+  else{people=P.filter(p=>(!dv||p.div===dv)&&(!ty||p.type===ty));scopeTxt=[dv||"ทุกกอง/สำนัก",ty||"ทุกประเภทบุคลากร"].join(" · ")}
+  const inR=x=>{const a=x.from>f?x.from:f,b=x.to<t?x.to:t;if(a>b)return 0;return a===x.from&&b===x.to?x.d:countDays(a,b,x.t,"full")};
+  const rows=people.map(p=>{
+    const items=L.filter(x=>x.pid===p.id&&types.includes(x.t)&&(x.st==="ok"||(withWait&&x.st==="wait"))).map(x=>({x,d:inR(x)})).filter(i=>i.d>0).sort((a,b)=>a.x.from.localeCompare(b.x.from));
+    const s={};types.forEach(k=>s[k]={n:0,d:0});const tot={n:0,d:0};
+    items.forEach(i=>{s[i.x.t].n++;s[i.x.t].d+=i.d;tot.n++;tot.d+=i.d});
+    return {p,s,tot,items};
+  });
+  const only=scope==="grp"&&$("#rOnly").checked; // เลือกรายคน → แสดงทุกคนที่เลือก แม้ไม่มีการลา
+  return {f,t,types,scope,rows:only?rows.filter(r=>r.tot.n):rows,all:rows.length,scopeTxt,
+    stTxt:withWait?"ใบลาที่อนุญาตแล้วและที่รอผลอนุมัติ":"เฉพาะใบลาที่อนุญาตแล้ว"};
+}
+function renderReport(){
+  rpInit();
+  const chk=ROLE==="checker";
+  $("#rScopeBox").style.display=chk?"":"none";$("#rOnlyLb").style.display=chk?"":"none";
+  $("#v-report .pagehead h2").textContent=chk?"รายงานการลา":"รายงานการลาของฉัน";
+  if(chk){
+    const divs=[...new Set(P.map(p=>p.div).filter(Boolean))],cur=$("#rDiv").value;
+    $("#rDiv").innerHTML=`<option value="">ทุกกอง/สำนัก</option>`+divs.map(d=>`<option ${d===cur?"selected":""}>${esc(d)}</option>`).join("");
+    const pick=$("input[name=rScope]:checked").value==="pick";
+    $("#rGrp").style.display=pick?"none":"";$("#rPick").style.display=pick?"":"none";$("#rOnlyLb").style.display=pick?"none":"";
+    if(pick&&!$("#rPickList").children.length)rpPickList();
+  }
+  const out=$("#repOut"),D=rpData();
+  if(!D.f||!D.t){out.innerHTML=`<p>กรุณาเลือกช่วงวันที่</p>`;return}
+  if(D.t<D.f){out.innerHTML=`<div class="alert err"><span>!</span><div>วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม</div></div>`;return}
+  if(!D.types.length){out.innerHTML=`<div class="alert err"><span>!</span><div>เลือกประเภทการลาอย่างน้อย 1 ประเภท</div></div>`;return}
+  if(D.scope==="pick"&&!RP.pick.size){out.innerHTML=`<div class="alert info"><span>ℹ</span><div>ติ๊กเลือกบุคลากรจากรายการด้านบนก่อน</div></div>`;return}
+  const v=n=>n?fmt(n):"–", cell=n=>`<td class="n${n?"":" z"}">${v(n)}</td>`;
+  const sum={};D.types.forEach(k=>sum[k]={n:0,d:0});const gt={n:0,d:0};
+  D.rows.forEach(r=>{D.types.forEach(k=>{sum[k].n+=r.s[k].n;sum[k].d+=r.s[k].d});gt.n+=r.tot.n;gt.d+=r.tot.d});
+  const grouped=D.scope==="grp"&&!$("#rDiv").value;
+  const divOrder=[...new Set(D.rows.map(r=>r.p.div))];
+  const rows=grouped?[...D.rows].sort((a,b)=>divOrder.indexOf(a.p.div)-divOrder.indexOf(b.p.div)):D.rows;
+  let lastDiv=null,i=0;
+  const cols=3+D.types.length*2+2;
+  const body=rows.map(r=>{const p=r.p;let g="";
+    if(grouped&&p.div!==lastDiv){lastDiv=p.div;g=`<tr class="g"><td colspan="${cols}">${esc(p.div||"ไม่ระบุสังกัด")}</td></tr>`}
+    return g+`<tr><td class="n">${++i}</td><td>${esc(p.name)}</td><td>${esc(p.pos)}${p.lvl?esc(p.lvl.includes(" ")?` (${p.lvl})`:p.lvl):""}<br><small>${esc([p.fai,p.div].filter(Boolean).join(" · "))}</small></td>${D.types.map(k=>cell(r.s[k].n)+cell(r.s[k].d)).join("")}${cell(r.tot.n)}${cell(r.tot.d)}</tr>`}).join("");
+  let detail="";
+  if($("#rDetail").checked){
+    const dr=rows.filter(r=>r.items.length).map(r=>`<tr class="g"><td colspan="6">${esc(r.p.name)} — ${esc(r.p.pos)} · ลา ${r.tot.n} ครั้ง ${fmt(r.tot.d)} วัน</td></tr>`+r.items.map(({x,d})=>{
+      const note=[x.d!==d?`นับในช่วง ${fmt(d)} จากทั้งใบ ${fmt(x.d)} วัน`:"",x.src?`ประวัติเดิม (${esc(x.src)})`:"",x.late?`ยื่นย้อนหลัง ${x.late} วัน`:"",x.half&&x.half!=="full"?(x.half==="am"?"ครึ่งวันเช้า":"ครึ่งวันบ่าย"):""].filter(Boolean).join(" · ");
+      return `<tr><td>${esc(x.no||"")}</td><td>${TYPES[x.t].n}</td><td>${thFull(x.from)}${x.to!==x.from?` – ${thFull(x.to)}`:""}</td><td class="n">${fmt(d)}</td><td class="n">${x.st==="ok"?"อนุญาต":"รอผลอนุมัติ"}</td><td><small>${note}</small></td></tr>`}).join("")).join("");
+    detail=dr?`<div class="rh" style="margin-top:4mm"><b style="font-size:15pt">รายการลาแต่ละครั้ง</b></div><table><colgroup><col style="width:13%"><col style="width:13%"><col style="width:27%"><col style="width:6%"><col style="width:11%"><col></colgroup><thead><tr><th>เลขที่</th><th>ประเภท</th><th>วันที่ลา</th><th>วัน</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>${dr}</tbody></table>`:"";
+  }
+  const me=P.find(p=>p.id===ME)||{name:"",pos:""};
+  out.innerHTML=`<div class="rh"><b>รายงานสรุปการลาของบุคลากร เทศบาลเมืองอุทัยธานี</b>ตั้งแต่วันที่ ${thFull(D.f)} ถึงวันที่ ${thFull(D.t)}</div>
+    <div class="rmeta">บุคลากร: ${esc(D.scopeTxt)} · ${D.stTxt} · ${D.scope==="me"?"":`แสดง ${D.rows.length} คน${D.rows.length!==D.all?` (จาก ${D.all} คน ไม่แสดงคนที่ไม่มีการลา)`:""} · `}หน่วย: ครั้ง / วัน (ลาป่วย ลากิจ ลาพักผ่อน นับวันทำการ · ลาคลอดบุตร ลาอุปสมบท นับวันต่อเนื่อง)</div>
+    <table><thead><tr><th rowspan="2">ที่</th><th rowspan="2">ชื่อ-สกุล</th><th rowspan="2">ตำแหน่ง / สังกัด</th>${D.types.map(k=>`<th colspan="2">${TYPES[k].n}</th>`).join("")}<th colspan="2">รวม</th></tr>
+      <tr>${D.types.map(()=>"<th>ครั้ง</th><th>วัน</th>").join("")}<th>ครั้ง</th><th>วัน</th></tr></thead>
+      <tbody>${body||`<tr><td colspan="${cols}" class="n">ไม่มีการลาในช่วงวันที่นี้</td></tr>`}</tbody>
+      ${D.rows.length>1?`<tfoot><tr><td colspan="3" class="n">รวมทั้งหมด</td>${D.types.map(k=>cell(sum[k].n)+cell(sum[k].d)).join("")}${cell(gt.n)}${cell(gt.d)}</tr></tfoot>`:""}</table>
+    ${detail}
+    ${ROLE==="checker"?`<div class="rsig"><div>ลงชื่อ ............................................ ผู้จัดทำ<br>(${esc(me.name)})<br>${esc(me.pos)}${esc(me.lvl||"")}</div></div>`:""}
+    <div class="rfoot">พิมพ์จากระบบควบคุมวันลา เมื่อ ${fmtTime(new Date().toISOString())} · ผู้พิมพ์ ${esc(me.name)}</div>`;
+}
+// ส่งออกเป็นไฟล์ CSV (UTF-8 มี BOM) — ดับเบิลคลิกเปิดใน Excel ได้ ภาษาไทยไม่เพี้ยน
+function rpCsv(){
+  const D=rpData();
+  if(!D.f||!D.t||D.t<D.f||!D.types.length){toast("ตรวจช่วงวันที่และประเภทการลาก่อนส่งออก");return}
+  const q=v=>{const s=String(v??"");return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+  const n=x=>x?Number(fmt(x)):0;
+  const L2=[["รายงานสรุปการลาของบุคลากร เทศบาลเมืองอุทัยธานี"],[`ตั้งแต่วันที่ ${thFull(D.f)} ถึงวันที่ ${thFull(D.t)}`],[`บุคลากร: ${D.scopeTxt}`,D.stTxt],[],
+    ["ที่","ชื่อ-สกุล","ตำแหน่ง","ระดับ","ฝ่าย","กอง/สำนัก","ประเภทบุคลากร",...D.types.flatMap(k=>[TYPES[k].n+" (ครั้ง)",TYPES[k].n+" (วัน)"]),"รวม (ครั้ง)","รวม (วัน)"]];
+  D.rows.forEach((r,i)=>L2.push([i+1,r.p.name,r.p.pos,r.p.lvl||"",r.p.fai||"",r.p.div||"",r.p.type,...D.types.flatMap(k=>[r.s[k].n,n(r.s[k].d)]),r.tot.n,n(r.tot.d)]));
+  if($("#rDetail").checked){
+    L2.push([],["รายการลาแต่ละครั้ง"],["ชื่อ-สกุล","เลขที่","ประเภท","ตั้งแต่วันที่","ถึงวันที่","วันในช่วง","วันทั้งใบ","สถานะ"]);
+    D.rows.forEach(r=>r.items.forEach(({x,d})=>L2.push([r.p.name,x.no||"",TYPES[x.t].n,thFull(x.from),thFull(x.to),n(d),n(x.d),x.st==="ok"?"อนุญาต":"รอผลอนุมัติ"])));
+  }
+  const blob=new Blob(["﻿"+L2.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=`รายงานการลา_${toThai(D.f).replace(/\//g,"-")}_ถึง_${toThai(D.t).replace(/\//g,"-")}.csv`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  toast("ส่งออกแล้ว — เปิดไฟล์ .csv ด้วย Excel ได้เลย");
+}
+// พิมพ์จากหน้ารายงาน (ปุ่มหรือ Ctrl+P) → พิมพ์รายงานแทนแบบฟอร์มใบลา
+window.addEventListener("beforeprint",()=>document.body.classList.toggle("rep-print",curView==="report"));
+window.addEventListener("afterprint",()=>document.body.classList.remove("rep-print"));
 
 /* ================= บทบาทผู้ใช้ ================= */
 let ROLE="user", ME=0;
