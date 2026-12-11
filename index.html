@@ -426,6 +426,90 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
 .rep-pick label:hover{background:var(--green-50)}
 .rep-pick .av2{width:28px;height:28px;flex:none}.rep-pick .av2 svg{width:100%;height:100%}
 .rep-pick .grp2{padding:6px 12px 2px;font-size:12px;font-weight:700;color:var(--gold-ink);background:#fcfbf6}
+/* ===== รูปแบบตามต้นแบบ (แบบแอปงานการเจ้าหน้าที่) — ทับของเดิม ===== */
+:root{--line:#d9dcd4;--sunk:#f3f6ee;--accent:#0e3d14;--accent-2:#1b5e20;--accent-soft:#f1f8e9;--on-accent:#fbf9f2;
+  --gold-bright:#f4c430;--gold-soft:#fff8db;--gold-ink:#7c5e10;--u1:#ac1a1c;--u1-soft:#fdf1ef;--u2:#b45309;--u2-soft:#fff4e6;
+  --t-sick:#c2410c;--t-biz:#2f6fd6;--t-vac:#2e7d32;--t-mat:#db2777;--t-ord:#a16207;--rule:#d9dcd4;
+  --shadow-sm:0 1px 2px #0d280f0f;--shadow-lg:0 8px 24px -8px #0d280f24}
+main .wrap{max-width:1280px}
+.card{border-radius:18px;border-color:var(--line);box-shadow:var(--shadow-sm)}
+.card>.hd{border-bottom:0;padding:16px 18px 4px}
+.card>.hd h3{font:700 1.05rem/1.3 var(--serif);color:var(--accent);display:flex;align-items:center;gap:8px}
+.card>.bd{padding:10px 18px 16px}
+.card.inbox{border-color:var(--gold);background:linear-gradient(var(--gold-soft),#fff 70px)}
+.card.inbox .cnt{font:700 .75rem var(--sans);background:var(--gold-bright);color:#3a2e05;border-radius:999px;padding:0 8px;min-width:22px;text-align:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.colm{display:flex;flex-direction:column;gap:18px;min-width:0}
+.cols{display:flex;flex-direction:column;gap:16px;position:sticky;top:84px;min-width:0}
+@media (max-width:1100px){.grid2{grid-template-columns:1fr}.cols{position:static}}
+.summary{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 22px;display:grid;gap:12px;box-shadow:var(--shadow-lg)}
+.eyebrow{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--gold-ink);font-weight:600}
+.eyebrow::before{content:"";width:32px;height:1.5px;background:var(--gold)}
+.sum-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px}
+.sum-big{font:700 1.4rem/1.3 var(--serif);color:var(--ink)}
+.sum-big small{color:var(--muted);font:500 .9rem var(--sans)}
+.sub{color:var(--muted);font-size:.92rem}
+.sbar{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden;display:flex}
+.sbar span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sstat{background:var(--sunk);border-radius:12px;padding:8px 12px}
+.sstat b{display:block;font:700 1.35rem/1.3 var(--serif);color:var(--accent)}
+.sstat span{font-size:.8rem;color:var(--muted)}
+.sstat.gold{background:var(--gold-soft)}.sstat.gold b{color:var(--gold-ink)}
+@media (max-width:600px){.sstats{grid-template-columns:repeat(2,1fr)}}
+/* แท็บขีดทอง (ใช้กับแท็บหน้าแรก ตัวกรองติดตามผล และแท็บย่อยจัดการข้อมูล) */
+.toolbar{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+.toolbar .tb-r{padding-bottom:6px;display:flex;gap:6px;align-items:center}
+.tabs,.filters,.subtabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-wrap:nowrap}
+.tabs button,.filters button,.subtabs button{background:none!important;border:0!important;border-radius:0!important;padding:8px 12px!important;color:var(--muted)!important;cursor:pointer;border-bottom:3px solid transparent!important;margin-bottom:-1px;white-space:nowrap;font-weight:500;font-size:.95rem}
+.tabs button[aria-selected=true],.filters button.on,.subtabs button.on{color:var(--accent)!important;border-bottom-color:var(--gold)!important;font-weight:700}
+.tabs .n{font-size:.78rem;color:var(--muted);margin-left:4px}
+.subtabs{border-bottom:1px solid var(--line)}
+/* รายการผู้ลา — แถบสีซ้ายตามประเภท */
+.ilist{display:flex;flex-direction:column;gap:8px}
+.item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-left:4px solid var(--stripe);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow-sm)}
+.item .end{text-align:right}
+.it-t{font-weight:600;line-height:1.35}.it-m{font-size:.84rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.75rem;padding:1px 9px;border-radius:999px;white-space:nowrap;font-weight:600}
+.pill.t{background:color-mix(in srgb,var(--stripe) 12%,#fff);color:var(--stripe)}
+.empty-s{color:var(--muted);text-align:center;padding:28px 12px;background:#fff;border:1px dashed var(--line);border-radius:14px}
+.list li{border-bottom:1px solid var(--sunk);padding:8px 0}
+/* ป้ายประเภทการลาแบบใหม่ */
+.chip{font-size:.75rem;padding:1px 9px;font-weight:600}
+.chip.sick{background:#fdeee6;color:var(--t-sick)}.chip.biz{background:#eaf1fc;color:var(--t-biz)}.chip.vac{background:#e9f3ea;color:var(--t-vac)}.chip.mat{background:#fce9f2;color:var(--t-mat)}.chip.ord{background:#f6eedb;color:var(--t-ord)}
+/* ปุ่ม ช่องกรอก */
+.btn{border-radius:12px;font-weight:600;padding:8px 16px}
+.btn.pri{background:var(--accent)}.btn.pri:hover{background:var(--accent-2)}
+.btn.gold{background:var(--gold-bright);color:#1e231e;font-weight:700}
+.btn.ghost{border-color:var(--line)}
+.btn.sm{padding:3px 10px;font-size:.82rem;border-radius:8px}
+.inp,.search input{border-radius:12px;border-color:var(--line)}
+.inp:focus,.search input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.22)}
+.seg label{border-color:var(--line)}
+.seg label:has(input:checked){background:var(--accent);border-color:var(--accent)}
+.seg input:checked+span{color:var(--on-accent)}
+.calc{background:var(--accent-soft);border:0;border-radius:14px}
+.calc div{border-right:1px solid #dfe9d6}.calc div.hl{background:#e3f0d8}
+.calc .v{color:var(--accent)}
+.alert{border-radius:12px;font-size:.88rem}
+table.t th{background:none;font-size:.8rem;border-bottom:1px solid var(--line)}
+table.t td{border-bottom:1px solid var(--sunk)}
+/* ทะเบียนรายบุคคล */
+.split{grid-template-columns:320px minmax(0,1fr)}
+.pitem{border-radius:12px}.pitem.on{background:var(--accent-soft);border-color:transparent;box-shadow:inset 3px 0 0 var(--accent)}
+#pdetail>.card:first-child{border-radius:22px;box-shadow:var(--shadow-lg)}
+.lastbanner{background:var(--accent-soft);color:var(--ink);border:1px solid #dfe9d6;box-shadow:none;border-radius:18px}
+.lastbanner .ic{background:#fff;color:var(--accent)}
+.lastbanner .k{color:var(--muted)}.lastbanner .v small{color:var(--muted)}
+.lastbanner .sep{background:#d6e3cc}
+.lastbanner .chip{background:var(--accent);color:var(--on-accent)}
+.card.stat{border-top:4px solid var(--stripe)}
+.card.stat .val{color:var(--stripe)}
+.card.stat .bar>i{background:var(--stripe)}
+.split2{grid-template-columns:minmax(0,1fr) 380px}
+@media (max-width:1100px){.split2{grid-template-columns:1fr}}
 .busy>div{background:#fff;border:1px solid var(--line,#ddd);padding:14px 22px;border-radius:12px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -487,21 +571,30 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
 
 <!-- ============ HOME ============ -->
 <section class="view on" id="v-home">
-  <div class="pagehead"><div><h2>ภาพรวมการลา</h2><p id="todayTxt"></p><div class="goldrule"></div></div></div>
-  <div class="grid g4" style="margin-bottom:16px">
-    <div class="card kpi"><div class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.2 2.2 3.8 5"/></svg></div><div><div class="n" id="kStaff">0</div><div class="l">บุคลากรในระบบ</div></div></div>
-    <div class="card kpi"><div class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><div><div class="n" id="kToday">0</div><div class="l">ลาวันนี้</div></div></div>
-    <div class="card kpi gold"><div class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="n" id="kPend">0</div><div class="l">ใบลารอผลอนุมัติ</div></div></div>
-    <div class="card kpi"><div class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M9 12h6M9 16h6"/></svg></div><div><div class="n" id="kMonth">0</div><div class="l">ใบลาที่บันทึกเดือนนี้</div></div></div>
+  <div class="grid2"><div class="colm">
+    <section class="summary">
+      <div class="eyebrow" id="todayTxt">ภาพรวมการลาวันนี้</div>
+      <div class="sum-top"><div class="sum-big" id="sumBig">ลาวันนี้ 0 คน</div><div class="sub" id="sumSub"></div></div>
+      <div class="sbar" id="sumBar"></div>
+      <div class="legend" id="sumLeg"></div>
+      <div class="sstats">
+        <div class="sstat"><b id="kStaff">0</b><span>บุคลากรในระบบ</span></div>
+        <div class="sstat"><b id="kToday">0</b><span>ลาวันนี้</span></div>
+        <div class="sstat gold" data-go="track" style="cursor:pointer"><b id="kPend">0</b><span>ใบลารอผลอนุมัติ</span></div>
+        <div class="sstat"><b id="kMonth">0</b><span>ใบลาเดือนนี้</span></div>
+      </div>
+    </section>
+    <div class="toolbar"><div class="tabs" id="wTabs">
+      <button data-w="today" aria-selected="true">ลาวันนี้<span class="n"></span></button><button data-w="week">สัปดาห์นี้<span class="n"></span></button><button data-w="ahead">ลาล่วงหน้า<span class="n"></span></button>
+    </div><label class="sub tb-r">กอง <select class="inp" id="wDiv" style="width:auto;padding:4px 8px"><option value="">ทุกกอง</option></select></label></div>
+    <div class="ilist" id="weekList"></div><span id="weekTxt" hidden></span>
   </div>
-  <div class="grid split2">
-    <div><div class="card" style="margin-bottom:16px"><div class="hd"><h3>ผู้ที่ลาในสัปดาห์นี้</h3><span class="note" id="weekTxt"></span></div><div class="bd"><ul class="list" id="weekList"></ul></div></div>
-      <div class="card calbox" data-show="people"><div class="hd"><h3>ปฏิทินการลา · วันหยุดราชการ</h3><span class="live"><i></i>อัปเดตอัตโนมัติ</span></div><div class="bd calwrap"></div></div></div>
-    <div>
-      <div class="card" style="margin-bottom:16px;border-color:var(--gold)"><div class="hd" style="background:var(--gold-soft)"><h3>🔔 ใบลารอตรวจสอบ <span class="badge" id="chkCount" style="background:var(--gold);border-radius:999px;padding:0 8px;font-size:13px">0</span></h3><button class="btn ghost sm" data-go="track">ไปตรวจ</button></div><div class="bd"><ul class="list" id="chkList"></ul></div></div>
-      <div class="card" style="margin-bottom:16px"><div class="hd"><h3>รายการที่ต้องตรวจสอบ</h3></div><div class="bd" id="chkAlerts"></div></div>
-      <div class="card"><div class="hd"><h3>รอผลอนุมัติล่าสุด</h3><button class="btn ghost sm" data-go="track">ดูทั้งหมด</button></div><div class="bd"><ul class="list" id="pendList"></ul></div></div>
-    </div>
+  <aside class="cols">
+    <section class="card inbox"><div class="hd"><h3>🔔 ใบลารอตรวจสอบ <span class="cnt" id="chkCount">0</span></h3><button class="btn ghost sm" data-go="track">ไปตรวจ</button></div><div class="bd"><ul class="list" id="chkList"></ul></div></section>
+    <section class="card calbox" data-show="people"><div class="hd"><h3>ปฏิทินการลา</h3><span class="live"><i></i>อัปเดตอัตโนมัติ</span></div><div class="bd calwrap"></div></section>
+    <section class="card"><div class="hd"><h3>ต้องตรวจสอบ</h3></div><div class="bd" id="chkAlerts"></div></section>
+    <section class="card"><div class="hd"><h3>รอผลอนุมัติล่าสุด</h3><button class="btn ghost sm" data-go="track">ดูทั้งหมด</button></div><div class="bd"><ul class="list" id="pendList"></ul></div></section>
+  </aside>
   </div>
 </section>
 
@@ -974,9 +1067,15 @@ function qrSvg(text){try{const q=qrcode(0,"M");q.addData(unescape(encodeURICompo
 
 /* ================= HOME ================= */
 function renderHome(){
-  $("#todayTxt").textContent=`สรุปการลาของบุคลากรทั้งหมด ปีงบประมาณ ${CUR_FY()}`;
   const t=iso(TODAY);
-  $("#kToday").textContent=L.filter(x=>x.st!=="no"&&x.from<=t&&x.to>=t).length;
+  const onToday=L.filter(x=>x.st!=="no"&&x.st!=="cancel"&&x.from<=t&&x.to>=t);
+  const nToday=new Set(onToday.map(x=>x.pid)).size, tot=STAFF_TOTAL||P.length;
+  $("#kToday").textContent=nToday;
+  $("#sumBig").innerHTML=`ลาวันนี้ ${nToday} คน <small>จากบุคลากรในระบบ ${tot} คน</small>`;
+  $("#sumSub").textContent=tot?`มาปฏิบัติงาน ${tot-nToday} คน (${Math.round((tot-nToday)/tot*100)}%)`:"";
+  const byT=Object.keys(TYPES).map(k=>[k,onToday.filter(x=>x.t===k).length]).filter(a=>a[1]);
+  $("#sumBar").innerHTML=byT.map(([k,n])=>`<span style="width:${n/onToday.length*100}%;background:var(--t-${k})"></span>`).join("");
+  $("#sumLeg").innerHTML=byT.map(([k,n])=>`<span><i style="background:var(--t-${k})"></i>${TYPES[k].n} ${n}</span>`).join("")||`<span>วันนี้ไม่มีผู้ลา</span>`;
   const pend=L.filter(x=>x.st==="wait");
   const toChk=L.filter(x=>x.st==="wait"&&x.step===0);
   $("#kPend").textContent=pend.length; $("#pendBadge").textContent=toChk.length||pend.length;
@@ -998,12 +1097,28 @@ function renderHome(){
   if(noStart) al.push(["err","!",`<b>ยังไม่มีวันบรรจุ / วันเริ่มจ้าง ${noStart} ราย</b> — แก้ได้ที่เมนูจัดการ › บุคลากร`]);
   if(mis) al.push(["err","!",`<b>ยังไม่ยืนยันอายุราชการ 10 ปี ${mis} ราย</b> — ระบบใช้เพดานสะสม 20 วันไปก่อน`]);
   $("#chkAlerts").innerHTML=al.map(([c,i,s])=>`<div class="alert ${c}"><span>${i}</span><div>${s}</div></div>`).join("")||`<p class="note">ไม่มีเรื่องต้องติดตาม</p>`;
-  const ws=new Date(TODAY);ws.setDate(ws.getDate()-ws.getDay()+1);const we=new Date(ws);we.setDate(we.getDate()+6);
-  $("#weekTxt").textContent=`${range(iso(ws),iso(we))}`;
-  const wk=L.filter(x=>x.st!=="no"&&x.to>=iso(ws)&&x.from<=iso(we)).sort((a,b)=>a.from.localeCompare(b.from));
-  $("#weekList").innerHTML=wk.map(x=>{const p=P.find(p=>p.id===x.pid);return `<li><div class="av2">${avatar(p)}</div><div><div class="who">${p.name}</div><div class="meta">${p.pos} · ${p.div}</div></div><div class="end"><span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span><div class="meta">${range(x.from,x.to)} · ${fmt(x.d)} วัน</div></div></li>`}).join("")||`<li class="meta">ไม่มีผู้ลาในสัปดาห์นี้</li>`;
+  renderWeek();
   $("#pendList").innerHTML=pend.slice(0,4).map(x=>{const p=P.find(p=>p.id===x.pid);const c=chainFor(p,x.t,x.d);const cur=c.steps[Math.min(x.step,c.steps.length-1)];return `<li><div><div class="who">${p.name}</div><div class="meta">${TYPES[x.t].n} ${range(x.from,x.to)} · อยู่ที่ ${cur.r}</div></div><div class="end"><span class="st wait">รอผล</span></div></li>`}).join("");
 }
+
+// รายชื่อผู้ลา: แท็บ วันนี้ / สัปดาห์นี้ / ล่วงหน้า + กรองตามกอง (แถบสีซ้ายตามประเภทการลา)
+let wTab="today";
+function renderWeek(){
+  const t=iso(TODAY), ws=new Date(TODAY);ws.setDate(ws.getDate()-((ws.getDay()+6)%7));const we=new Date(ws);we.setDate(we.getDate()+6);
+  const a=iso(ws),b=iso(we), dv=$("#wDiv").value;
+  const divs=[...new Set(P.map(p=>p.div).filter(Boolean))].sort();
+  if($("#wDiv").options.length!==divs.length+1)$("#wDiv").innerHTML=`<option value="">ทุกกอง</option>`+divs.map(d=>`<option>${esc(d)}</option>`).join("");
+  $("#wDiv").value=dv;
+  const pm={};P.forEach(p=>pm[p.id]=p);
+  const live=L.filter(x=>x.st!=="no"&&x.st!=="cancel"&&pm[x.pid]&&(!dv||pm[x.pid].div===dv));
+  const sets={today:live.filter(x=>x.from<=t&&x.to>=t),week:live.filter(x=>x.to>=a&&x.from<=b),ahead:live.filter(x=>x.from>t)};
+  $$("#wTabs button").forEach(btn=>{const k=btn.dataset.w;btn.setAttribute("aria-selected",k===wTab);btn.querySelector(".n").textContent=sets[k].length});
+  const rows=sets[wTab].sort((x,y)=>x.from.localeCompare(y.from)).slice(0,60);
+  $("#weekTxt").textContent=range(a,b);
+  $("#weekList").innerHTML=rows.map(x=>{const p=pm[x.pid];return `<div class="item" style="--stripe:var(--t-${x.t})"><div class="av2">${avatar(p)}</div><div><div class="it-t">${p.name}</div><div class="it-m">${p.pos} · ${p.div}</div></div><div class="end"><span class="pill t">${TYPES[x.t].n}</span><div class="it-m">${range(x.from,x.to)} · ${fmt(x.d)} วัน${x.st==="wait"?" · รอผล":""}</div></div></div>`}).join("")||`<div class="empty-s">${wTab==="today"?"วันนี้ไม่มีผู้ลา":wTab==="week"?"ไม่มีผู้ลาในสัปดาห์นี้":"ไม่มีใบลาล่วงหน้า"}</div>`;
+}
+$$("#wTabs button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;renderWeek()});
+$("#wDiv").onchange=renderWeek;
 
 /* ================= PERSON ================= */
 let curPid=1;
@@ -1029,7 +1144,7 @@ function statCard(p,t){
           // ผู้ลา: แสดงเฉพาะสิทธิที่ยืนยันได้ ไม่แสดงเรื่องข้อมูลไม่ครบ
           :(ts.v!==null?`<div class="foot" style="margin-top:4px">สะสมรวมกับปีปัจจุบันได้ไม่เกิน <b>${ts.v?30:20}</b> วันทำการ</div>`:"")}`})();
   }
-  return `<div class="card stat"><div class="top"><span class="ttl">${ty.n}</span><span class="chip ${ty.cls}">${cnt} ครั้ง</span></div>
+  return `<div class="card stat" style="--stripe:var(--t-${t})"><div class="top"><span class="ttl">${ty.n}</span><span class="chip ${ty.cls}">${cnt} ครั้ง</span></div>
    <div class="val">${fmt(u)} <small>/ ${q} วัน${t==="vac"?" · คงเหลือ "+fmt(q-u):""}</small></div>${extra}
    <div class="bar"><i class="${t==="vac"?"gold":pct>80?"red":""}" style="width:${pct}%"></i></div>
    <div class="foot">${pe?`รออนุมัติอีก ${fmt(pe)} วัน · `:""}${t==="sick"?(isEmp(p)?"ลาป่วยเกิน 3 วัน ต้องมีใบรับรองแพทย์":"ลาป่วยตั้งแต่ 30 วันขึ้นไป ต้องมีใบรับรองแพทย์ (ไม่ถึง 30 วัน ผู้อนุญาตอาจสั่งให้แนบได้)"):t==="biz"?"ปีแรกที่บรรจุลาได้ 15 วัน":"ลาได้เมื่อได้รับอนุญาตแล้ว"}</div>
