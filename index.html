@@ -404,7 +404,7 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
       <div class="pwwrap"><input class="inp" id="lgPw" type="password" placeholder="รหัสผ่าน"><button type="button" class="eye" id="lgEye" aria-label="แสดงรหัสผ่าน"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
       <div class="caps" id="lgCaps"></div></div>
     <div class="lg-err" id="lgErr" role="alert"></div>
-    <div class="lg-row"><label><input type="checkbox" id="lgRemember" checked> จำชื่อผู้ใช้ในเครื่องนี้</label><a href="#" id="lgForgot">ลืมรหัสผ่าน?</a></div>
+    <div class="lg-row"><label><input type="checkbox" id="lgRemember" checked> จำการเข้าสู่ระบบในเครื่องนี้</label><a href="#" id="lgForgot">ลืมรหัสผ่าน?</a></div>
     <button class="btn pri lg-btn" type="submit">เข้าสู่ระบบ</button>
     <div class="lg-help">ยังไม่มีบัญชี หรือเข้าระบบไม่ได้ ติดต่อ <b>งานการเจ้าหน้าที่</b> สำนักปลัดเทศบาล<br>เข้าใช้ครั้งแรกใช้รหัสผ่านเริ่มต้นที่งานการเจ้าหน้าที่แจ้ง แล้วระบบจะให้ตั้งรหัสผ่านใหม่</div>
   </form></div>
@@ -1475,7 +1475,10 @@ $("#lgEye").onclick=()=>{const t=$("#lgPw").type==="password";$("#lgPw").type=t?
 $("#lgPw").addEventListener("keyup",e=>{const caps=e.getModifierState&&e.getModifierState("CapsLock");const th=/[฀-๿]/.test($("#lgPw").value);
   $("#lgCaps").textContent=th?"แป้นพิมพ์เป็นภาษาไทยอยู่ — รหัสผ่านอาจผิด":caps?"Caps Lock เปิดอยู่":""});
 $("#lgForgot").onclick=e=>{e.preventDefault();toast("ลืมรหัสผ่าน: ติดต่องานการเจ้าหน้าที่ เพื่อรีเซ็ตเป็นรหัสผ่านเริ่มต้นใหม่")};
-const store={get:k=>{try{return sessionStorage.getItem(k)}catch(_){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(_){}}};
+// token: แท็บนี้ (sessionStorage) + ถ้าติ๊ก "จำ" เก็บในเครื่องด้วย (localStorage) → เปิดแท็บใหม่/ปิดเบราว์เซอร์แล้วเปิดใหม่ ไม่ต้องเข้าใหม่
+// (แอปงานการเจ้าหน้าที่ส่ง token มาทาง sessionStorage ของแท็บใหม่ จึงอ่าน sessionStorage ก่อน)
+const store={get:k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)}catch(_){return null}},
+  set:(k,v,keep)=>{try{if(v==null){sessionStorage.removeItem(k);localStorage.removeItem(k)}else{sessionStorage.setItem(k,v);if(keep)localStorage.setItem(k,v);else localStorage.removeItem(k)}}catch(_){}}};
 $("#lgForm").onsubmit=async e=>{
   e.preventDefault();const err=$("#lgErr");
   let pid=lgPick;
@@ -1488,7 +1491,7 @@ $("#lgForm").onsubmit=async e=>{
   if(!r.ok){err.textContent=r.msg;$("#lgPw").value="";$("#lgPw").focus();return}
   err.textContent="";
   try{if($("#lgRemember").checked)localStorage.setItem("leave.lastUser",LOGIN_LIST.find(p=>p.id===pid).name);else localStorage.removeItem("leave.lastUser")}catch(_){}
-  TOKEN=r.token;store.set("leave.token",TOKEN);
+  TOKEN=r.token;store.set("leave.token",TOKEN,$("#lgRemember").checked);
   enterApp(r.data,true);
 };
 function enterApp(d,greet){
@@ -1712,9 +1715,16 @@ $$(".fyLbl").forEach(e=>e.textContent=CUR_FY());
   document.body.classList.add("locked");
   try{LOGIN_LIST=await gs("apiLoginList")}catch(e){$("#lgErr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ระบบอาจยังไม่ได้ติดตั้ง (ผู้ดูแลต้องเรียก setup) หรือลองโหลดหน้าใหม่";return}
   const tk=store.get("leave.token");
-  if(tk){const r=await gs("apiResume",tk).catch(()=>({ok:false}));if(r.ok){TOKEN=tk;enterApp(r.data,false);return}store.set("leave.token",null)}
+  if(tk){const r=await resumeTok(tk);if(r.ok){TOKEN=tk;enterApp(r.data,false);return}
+    if(r.retry){showLogin();$("#lgErr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ชั่วคราว — โหลดหน้าใหม่เพื่อเข้าใช้ต่อ (ยังไม่ต้องใส่รหัสผ่าน)";return}
+    store.set("leave.token",null)}
   showLogin();
 })();
+// เน็ตสะดุด/เซิร์ฟเวอร์ตื่นช้า ไม่ใช่เหตุให้หลุดจากระบบ: ลองใหม่ 3 ครั้ง ลบ token เฉพาะเมื่อเซิร์ฟเวอร์ตอบว่าหมดอายุจริง
+async function resumeTok(tk){
+  for(let i=0;i<3;i++){let r;try{r=await gs("apiResume",tk)}catch(e){r={ok:false,retry:true}}
+    if(r.ok||!r.retry)return r;await new Promise(z=>setTimeout(z,1500*(i+1)))}
+  return {ok:false,retry:true}}
 </script>
 </body>
 </html>
