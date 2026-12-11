@@ -1713,11 +1713,13 @@ enhancePersonSelect($("#fPerson"));enhancePersonSelect($("#hPerson"));
 $$(".fyLbl").forEach(e=>e.textContent=CUR_FY());
 (async function init(){
   document.body.classList.add("locked");
-  try{LOGIN_LIST=await gs("apiLoginList")}catch(e){$("#lgErr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ระบบอาจยังไม่ได้ติดตั้ง (ผู้ดูแลต้องเรียก setup) หรือลองโหลดหน้าใหม่";return}
+  // ขอรายชื่อหน้าเข้าสู่ระบบกับตรวจ token ที่จำไว้พร้อมกัน (เดิมรอทีละอย่าง เสียเวลาไปหนึ่งรอบ)
+  const listP=gs("apiLoginList").then(l=>{LOGIN_LIST=l;return true},()=>false);
   const tk=store.get("leave.token");
   if(tk){const r=await resumeTok(tk);if(r.ok){TOKEN=tk;enterApp(r.data,false);return}
-    if(r.retry){showLogin();$("#lgErr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ชั่วคราว — โหลดหน้าใหม่เพื่อเข้าใช้ต่อ (ยังไม่ต้องใส่รหัสผ่าน)";return}
+    if(r.retry){await listP;showLogin();$("#lgErr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ชั่วคราว — โหลดหน้าใหม่เพื่อเข้าใช้ต่อ (ยังไม่ต้องใส่รหัสผ่าน)";return}
     store.set("leave.token",null)}
+  if(!await listP){$("#lgErr").textContent="เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ระบบอาจยังไม่ได้ติดตั้ง (ผู้ดูแลต้องเรียก setup) หรือลองโหลดหน้าใหม่";return}
   showLogin();
 })();
 // เน็ตสะดุด/เซิร์ฟเวอร์ตื่นช้า ไม่ใช่เหตุให้หลุดจากระบบ: ลองใหม่ 3 ครั้ง ลบ token เฉพาะเมื่อเซิร์ฟเวอร์ตอบว่าหมดอายุจริง
