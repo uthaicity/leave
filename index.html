@@ -604,6 +604,8 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
         <div class="seg"><label><input type="radio" name="sfTen" value="auto" checked><span>ให้ระบบคาด</span></label><label><input type="radio" name="sfTen" value="yes"><span>ใช่ (สะสมรวมได้ 30)</span></label><label><input type="radio" name="sfTen" value="no"><span>ไม่ใช่ (สะสมรวมได้ 20)</span></label></div>
         <div id="sfTenHint" style="margin-top:6px"></div></div>
       <div class="field" id="sfContractWrap"><label>ระยะเวลาสัญญาจ้าง (เดือน)</label><select class="inp" id="sfContract"><option value="12">12 เดือน (ลาป่วยได้ 15 วัน)</option><option value="9">9 เดือนขึ้นไป (8 วัน)</option><option value="6">6 เดือนขึ้นไป (6 วัน)</option><option value="3">ต่ำกว่า 6 เดือน (4 วัน)</option></select></div>
+      <div class="field" id="sfChkWrap"><label><input type="checkbox" id="sfChk"> เป็นผู้ตรวจสอบ (งานการเจ้าหน้าที่)</label>
+        <div class="hint" id="sfChkHint">เห็นข้อมูลทุกคน ตรวจ/ส่งคืนใบลา บันทึกผล และจัดการข้อมูลได้ · ไม่เปลี่ยนตำแหน่งในสายเสนอใบลา (เช่น หัวหน้าฝ่ายยังเป็นหัวหน้าฝ่าย) · มีผลเมื่อผู้นั้นเข้าสู่ระบบใหม่</div></div>
       <div class="btns"><button class="btn pri" id="sfSave">บันทึกข้อมูลบุคลากร</button><button class="btn ghost" id="sfResetPw" style="display:none">รีเซ็ตรหัสผ่านเป็นค่าเริ่มต้น</button></div>
       <p class="note">ช่วงนำร่อง ระบบวันลาถือสำเนาทะเบียนบุคลากรของตัวเอง — เพิ่ม/ย้าย/ออก ให้แก้ทะเบียนกลางในแอปงานการเจ้าหน้าที่ด้วย</p>
     </div></div>
@@ -1542,7 +1544,7 @@ function renderManage(){
   const q=$("#mq").value.trim();
   const rows=P.filter(p=>!q||[p.name,p.pos,p.div].join(" ").includes(q));
   $("#mCount").textContent=`ในระบบวันลา ${P.length} คน`;
-  $("#mBody").innerHTML=rows.map(p=>`<tr><td><div style="font-weight:600">${p.name}</div><div class="note">${p.pos} · ${p.div}</div></td><td><span class="note">${p.type}</span></td><td>${p.start?thShort(p.start):`<span style="color:var(--error);font-size:13px">ยังไม่มี</span>`}</td><td>${tenBadge(p)}</td><td class="num">${isEmp(p)?"-":p.carry}</td><td><button class="btn ghost sm" data-edit="${p.id}">แก้ไข</button></td></tr>`).join("");
+  $("#mBody").innerHTML=rows.map(p=>`<tr><td><div style="font-weight:600">${p.name}${p.chk?` <span class="st ok" title="ผู้ตรวจสอบ (งานการเจ้าหน้าที่)">ผู้ตรวจสอบ</span>`:""}</div><div class="note">${p.pos} · ${p.div}</div></td><td><span class="note">${p.type}</span></td><td>${p.start?thShort(p.start):`<span style="color:var(--error);font-size:13px">ยังไม่มี</span>`}</td><td>${tenBadge(p)}</td><td class="num">${isEmp(p)?"-":p.carry}</td><td><button class="btn ghost sm" data-edit="${p.id}">แก้ไข</button></td></tr>`).join("");
   $$("[data-edit]").forEach(b=>b.onclick=()=>editStaff(+b.dataset.edit));
   $("#holBody").innerHTML=Object.entries(HOLI).sort().map(([d,n])=>`<tr><td>${thFull(d)}</td><td>${DOW[pd(d).getDay()]}</td><td>${n}</td><td><button class="btn ghost sm" data-delhol="${d}">ลบ</button></td></tr>`).join("");
   $$("[data-delhol]").forEach(b=>b.onclick=()=>api("delHol",{date:b.dataset.delhol}));
@@ -1567,14 +1569,20 @@ function editStaff(id){
   $("#sfName").value=p.name;$("#sfType").value=p.type;$("#sfPos").value=p.pos;$("#sfLvl").value=p.lvl||"";$("#sfDiv").value=p.div;$("#sfFai").value=p.fai||"";$("#sfNgan").value=p.ngan||"";$("#sfStart").value=p.start||"";$("#sfCarry").value=p.carry;$("#sfContract").value=p.contract||12;
   $(`input[name=sfTen][value=${p.ten===true?"yes":p.ten===false?"no":"auto"}]`).checked=true;
   $("#sfResetPw").style.display="";
+  $("#sfChk").checked=!!p.chk;$("#sfChk").disabled=!!p.chkByRole||(p.id===ME&&!!p.chk);
+  $("#sfChkHint").dataset.extra=p.chkByRole?"เป็นผู้ตรวจสอบตามบทบาท (role) ในแผ่น Staff — แก้ได้ในแผ่นงานเท่านั้น":p.id===ME&&p.chk?"ถอนสิทธิของตัวเองไม่ได้ — ให้ผู้ตรวจสอบคนอื่นเป็นผู้ถอน":"";
+  sfChkHint();
   sfSync();
 }
+const SF_CHK_HINT=$("#sfChkHint").textContent;
+function sfChkHint(){const x=$("#sfChkHint").dataset.extra;$("#sfChkHint").textContent=x?x:SF_CHK_HINT}
 function sfSync(){const t=$("#sfType").value;$("#sfContractWrap").style.display=t==="พนักงานจ้างทั่วไป"?"":"none";$("#sfTenWrap").style.display=t.startsWith("พนักงานจ้าง")?"none":"";$("#sfCarry").disabled=t.startsWith("พนักงานจ้าง");$("#sfStartBe").textContent=$("#sfStart").value?thFull($("#sfStart").value):"";sfTenHint()}
 ["#sfType","#sfStart"].forEach(s=>$(s).oninput=sfSync);
-$("#sfNew").onclick=()=>{editId=null;$("#sfTitle").textContent="เพิ่มบุคลากรใหม่";["#sfName","#sfPos","#sfLvl","#sfFai","#sfNgan","#sfStart"].forEach(s=>$(s).value="");$("#sfCarry").value=0;$("input[name=sfTen][value=auto]").checked=true;$("#sfResetPw").style.display="none";sfSync()};
+$("#sfNew").onclick=()=>{editId=null;$("#sfTitle").textContent="เพิ่มบุคลากรใหม่";["#sfName","#sfPos","#sfLvl","#sfFai","#sfNgan","#sfStart"].forEach(s=>$(s).value="");$("#sfCarry").value=0;$("input[name=sfTen][value=auto]").checked=true;$("#sfResetPw").style.display="none";$("#sfChk").checked=false;$("#sfChk").disabled=false;$("#sfChkHint").dataset.extra="";sfChkHint();sfSync()};
 $("#sfSave").onclick=async()=>{
   const v={id:editId,name:$("#sfName").value.trim(),type:$("#sfType").value,pos:$("#sfPos").value.trim(),lvl:$("#sfLvl").value.trim(),div:$("#sfDiv").value,fai:$("#sfFai").value.trim(),ngan:$("#sfNgan").value.trim(),start:$("#sfStart").value,carry:+$("#sfCarry").value||0,contract:+$("#sfContract").value};
   const tsel=$("input[name=sfTen]:checked").value; v.ten=tsel==="yes"?true:tsel==="no"?false:null;
+  if(!$("#sfChk").disabled) v.chk=$("#sfChk").checked;
   if(!v.name||!v.pos){toast("กรุณากรอกชื่อและตำแหน่ง");return}
   if(!v.type.startsWith("พนักงานจ้าง")&&v.carry>carryCap({...v,ten:v.ten??undefined})){toast(`วันลาสะสมเกินเพดาน ${carryCap({...v,ten:v.ten??undefined})} วัน — ตรวจสอบอายุราชการ 10 ปี`);return}
   const r=await api("saveStaff",v);
