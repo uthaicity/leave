@@ -636,14 +636,21 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
     </div></div>
   </div></div>
 
-  <div class="mpanel" id="m-imp"><div class="grid g2">
-    <div class="card"><div class="hd"><h3>นำเข้าข้อมูล</h3></div><div class="bd">
-      <div class="alert info"><span>ℹ</span><div><b>อยู่ในแผนรอบถัดไป</b> — การนำเข้าทะเบียนคุมวันลาเดิมพักไว้จนกว่าทะเบียนบุคลากรกลางจะนิ่ง ระหว่างนี้ใช้แท็บ "บันทึกการลาย้อนหลัง" ทีละรายการ</div></div>
+  <div class="mpanel" id="m-imp">
+    <div class="card"><div class="hd"><h3>นำเข้าทะเบียนคุมวันลาเดิม (Excel)</h3><span class="note">ไฟล์ .xlsx แบบ 1 แผ่นงาน = 1 คน</span></div><div class="bd">
+      <div class="alert info"><span>ℹ</span><div>เลือกไฟล์ทะเบียนคุมวันลา (เลือกพร้อมกันได้หลายไฟล์) — ระบบอ่านไฟล์ในเครื่องนี้ แล้วจับคู่ชื่อในแต่ละแผ่นงาน (ช่อง "ของ ...") กับทะเบียนบุคลากรกลาง
+        <b>นำเข้าเฉพาะคนที่ชื่อตรงกัน</b> · ชื่อสะกดใกล้เคียงจะแสดงให้เลือกเอง (ยังไม่ติ๊ก) · ไม่พบในทะเบียนกลาง = ไม่นำเข้า ·
+        ลาป่วย/ลากิจ/ลาพักผ่อนบันทึกเป็นประวัติ (เลขชุด ย.) ข้ามรายการที่มีอยู่แล้ว · ช่อง "มีวันลาพักผ่อนสะสม" ปรับวันสะสมยกมา (เฉพาะพนักงานเทศบาล/ลูกจ้างประจำ)</div></div>
+      <div class="btns" style="align-items:center"><input type="file" id="impFile" accept=".xlsx" multiple><button class="btn ghost" id="impRead">อ่านไฟล์</button></div>
+      <div id="impSum" style="margin-top:10px"></div>
+      <div class="tscroll" id="impWrap" style="display:none;max-height:560px;overflow:auto;margin-top:8px"><table class="t"><thead><tr><th style="width:34px"><input type="checkbox" id="impAll" title="เลือกทั้งหมดที่จับคู่ได้"></th><th>ชื่อในทะเบียนเดิม (แผ่นงาน)</th><th>ทะเบียนบุคลากรกลาง</th><th class="num">ป่วย</th><th class="num">กิจ</th><th class="num">พักผ่อน</th><th class="num">สะสม</th><th>หมายเหตุ</th></tr></thead><tbody id="impBody"></tbody></table></div>
+      <div class="btns" id="impBtns" style="display:none"><button class="btn pri" id="impGo">นำเข้ารายการที่เลือก</button><span class="note" id="impSel"></span></div>
+      <div id="impRes"></div>
     </div></div>
-    <div class="card"><div class="hd"><h3>ส่งออกข้อมูล</h3></div><div class="bd">
+    <div class="card" style="margin-top:14px"><div class="hd"><h3>ส่งออกข้อมูล</h3></div><div class="bd">
       <div class="alert info"><span>ℹ</span><div>ข้อมูลทั้งหมดอยู่ใน Google Sheet ฐานข้อมูลของระบบ (เปิดได้เฉพาะบัญชีกลางของงานการเจ้าหน้าที่) · <b>รอบถัดไป:</b> ส่งออกทะเบียนคุมวันลารูปแบบเดิม สรุปรายหน่วยงาน และสำรองไป OneDrive ทุกคืน</div></div>
     </div></div>
-  </div></div>
+  </div>
 </section>
 
 </div></main>
@@ -1610,6 +1617,182 @@ $("#hSave").onclick=async()=>{
 $("#holDate").oninput=()=>$("#holBe").textContent=$("#holDate").value?`วัน${DOW[pd($("#holDate").value).getDay()]}ที่ ${thFull($("#holDate").value)}`:"";
 $("#holSave").onclick=async()=>{const d=$("#holDate").value,n=$("#holName").value.trim();if(!d||!n){toast("กรุณาระบุวันที่และชื่อวันหยุด");return}
   if(await api("addHol",{date:d,name:n})){$("#holDate").value="";$("#holName").value="";$("#holBe").textContent=""}};
+
+/* ================= นำเข้าทะเบียนคุมวันลาเดิม (Excel .xlsx) =================
+   อ่านไฟล์ในเบราว์เซอร์ (ไม่อัปโหลดไฟล์) · 1 แผ่นงาน = 1 คน · ส่งไปเซิร์ฟเวอร์เฉพาะคนที่จับคู่กับทะเบียนกลางได้
+   ผัง: ลาป่วย A–D แถว 3 ถึงก่อนหัว "ลากิจ" · ลากิจ A–D ใต้หัว "ลากิจ" · ลาพักผ่อน E–I · หมายเหตุ "มีวันลาพักผ่อนสะสม" คอลัมน์ H · "ของ ชื่อ-สกุล" คอลัมน์ F */
+async function xlsxOpen(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();
+  let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("ไม่ใช่ไฟล์ .xlsx");
+  const files={};let p=dv.getUint32(e+16,true);
+  for(let i=0,n=dv.getUint16(e+10,true);i<n;i++){
+    const fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);
+    files[td.decode(u8.subarray(p+46,p+46+fl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),off:dv.getUint32(p+42,true)};
+    p+=46+fl+xl+cl;
+  }
+  const text=async name=>{const f=files[name.replace(/^[/]/,"")];if(!f)return null;
+    const s=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),raw=u8.subarray(s,s+f.cs);
+    if(f.m===0)return td.decode(raw);
+    return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};
+  const xml=async n=>{const t=await text(n);return t?new DOMParser().parseFromString(t,"application/xml"):null};
+  const tags=(d,n)=>[...d.getElementsByTagNameNS("*",n)];
+  const sstD=await xml("xl/sharedStrings.xml");
+  const sst=sstD?tags(sstD,"si").map(si=>tags(si,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("")):[];
+  const wb=await xml("xl/workbook.xml"),rel=await xml("xl/_rels/workbook.xml.rels");
+  const tgt={};tags(rel,"Relationship").forEach(r=>tgt[r.getAttribute("Id")]=r.getAttribute("Target"));
+  const out=[];
+  for(const sh of tags(wb,"sheet")){
+    const rid=sh.getAttribute("r:id")||[...sh.attributes].find(a=>a.localName==="id").value;
+    let t=tgt[rid]||"";t=t.startsWith("/")?t.slice(1):"xl/"+t;
+    const d=await xml(t);if(!d)continue;
+    const cells={};
+    tags(d,"c").forEach(c=>{const ty=c.getAttribute("t"),v=tags(c,"v")[0];let val=null;
+      if(ty==="s")val=v?sst[+v.textContent]:null;
+      else if(ty==="inlineStr")val=tags(c,"t").map(x=>x.textContent).join("");
+      else if(ty==="str"||ty==="e")val=v?v.textContent:null;
+      else if(ty==="b")val=v?v.textContent==="1":null;
+      else if(v&&v.textContent!=="")val=+v.textContent;
+      if(val!==null&&val!=="")cells[c.getAttribute("r")]=val});
+    out.push({name:sh.getAttribute("name"),cells});
+  }
+  return out;
+}
+const IMP_M={"ม.ค":1,"ก.พ":2,"มี.ค":3,"เม.ย":4,"พ.ค":5,"มิ.ย":6,"ก.ค":7,"ส.ค":8,"ก.ย":9,"ต.ค":10,"พ.ย":11,"ธ.ค":12};
+const impIso=(y,m,d)=>{const x=new Date(y,m-1,d);return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?iso(x):null};
+// ปี 1969 = พิมพ์ พ.ศ. 2569 ผิดเป็น ค.ศ. · ปี 25xx = พ.ศ.
+const impYear=y=>y<1990?y+57:y>2400?y-543:y;
+function impSerial(n){const d=new Date(Math.round((n-25569)*864e5));return impIso(impYear(d.getUTCFullYear()),d.getUTCMonth()+1,d.getUTCDate())}
+// ข้อความ เช่น "23-25 พ.ย. 69" · "30 พ.ย.-1 ธ.ค. 69" · "9,12 ต.ค. 69" · "11-15 ม.ค 70"
+function impText(s){
+  s=String(s).replace(/\s+/g," ").trim();
+  const ym=s.match(/(\d{2,4})\s*$/);if(!ym)return null;
+  let y=+ym[1];y=y<100?2500+y-543:impYear(y);
+  const body=s.slice(0,ym.index),toks=[],re=/(\d{1,2})\s*(ม\.ค|ก\.พ|มี\.ค|เม\.ย|พ\.ค|มิ\.ย|ก\.ค|ส\.ค|ก\.ย|ต\.ค|พ\.ย|ธ\.ค)?\.?/g;let m;
+  while((m=re.exec(body)))toks.push({d:+m[1],m:m[2]?IMP_M[m[2]]:0});
+  if(!toks.length)return null;
+  for(let i=toks.length-1,cur=0;i>=0;i--){if(toks[i].m)cur=toks[i].m;else toks[i].m=cur}
+  if(toks.some(t=>!t.m))return null;
+  const last=toks[toks.length-1],yOf=t=>t.m>last.m?y-1:y;
+  const from=impIso(yOf(toks[0]),toks[0].m,toks[0].d),to=impIso(y,last.m,last.d);
+  return from&&to&&to>=from?{from,to}:null;
+}
+const IMP_PRE=/^(นางสาว|นาง|นาย|ว่าที่\s*ร\.?\s*ต\.?\s*(หญิง)?|ว่าที่ร้อยตรี(หญิง)?|ว่าที่ร้อยโท(หญิง)?|จ\.ส\.อ\.|จ\.ส\.ต\.|จ่าเอก|พันจ่าอากาศเอก(หญิง)?|ส\.อ\.|ดร\.|\([^)]*\))\s*/;
+function impNorm(n){n=String(n||"").replace(/\s+/g," ").trim();for(let i=0;i<4;i++)n=n.replace(IMP_PRE,"");return n.replace(/\s/g,"")}
+function impLev(a,b){if(Math.abs(a.length-b.length)>3)return 9;let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+const impGroup=f=>/ตามภารกิจ/.test(f)?["พนักงานจ้างตามภารกิจ"]:/ทั่วไป/.test(f)?["พนักงานจ้างทั่วไป"]:/พนักงานเทศบาล|ลูกจ้างประจำ/.test(f)?["พนักงานเทศบาล","ลูกจ้างประจำ"]:null;
+// อ่าน 1 แผ่นงาน → {owner, carry, rows[], issues[]}
+function impSheet(sh){
+  const c=sh.cells,str=a=>typeof c[a]==="string"?c[a].trim():"",issues=[],rows=[];
+  let biz=0,end=0,owner="",carry=null;
+  for(let r=3;r<=60;r++){
+    if(!biz&&/ลากิจ/.test(str("C"+r)))biz=r;
+    const f=str("F"+r);
+    if(!end&&/สะสม|หมายเหตุ/.test(f))end=r;
+    // ตัวเลข = ปรับวันสะสม · "-" หรือว่าง = ไม่แตะค่าเดิม
+    if(/สะสม/.test(f)){const h=c["H"+r];if(typeof h==="number")carry=h;else if(/^\s*\d+(\.\d+)?\s*$/.test(String(h??"")))carry=+h;else if(!/^\s*-?\s*$/.test(String(h??"")))issues.push(`ช่องวันลาสะสมอ่านไม่ได้: "${h}"`)}
+    if(!owner&&/^ของ\s/.test(f))owner=f.replace(/^ของ\s*/,"");
+  }
+  end=end||28;biz=biz||16;
+  const sect=(t,dc,nc,r0,r1)=>{let old=false;
+    for(let r=r0;r<r1;r++){const v=c[dc+r],n=c[nc+r];
+      if(v===undefined||v===null||v===""){if(typeof n==="number"&&n>0)issues.push(`${TYPES[t].n} แถว ${r}: มีจำนวนวันแต่ไม่มีวันที่`);continue}
+      if(typeof v==="string"&&/สังกัด/.test(v)){old=true;continue}
+      let rg=null;
+      if(typeof v==="number")rg=(x=>x&&{from:x,to:x})(impSerial(v));else rg=impText(v);
+      if(!rg){issues.push(`${TYPES[t].n} แถว ${r}: อ่านวันที่ไม่ได้ "${v}"`);continue}
+      let d=typeof n==="number"&&n>0?n:0;
+      if(!d)d=countDays(rg.from,rg.to,t,"full");
+      else if(rg.from===rg.to&&d>1){let x=pd(rg.from),k=0;for(;;){if(!(x.getDay()===0||x.getDay()===6||HOLI[iso(x)]))k++;if(k>=Math.ceil(d))break;x.setDate(x.getDate()+1)}rg.to=iso(x)}
+      if(!d){issues.push(`${TYPES[t].n} แถว ${r}: ไม่มีวันทำการ`);continue}
+      rows.push({t,from:rg.from,to:rg.to,d,src:old?"ลาจากสังกัดเดิม":"ทะเบียนคุมวันลาเดิม",raw:typeof v==="string"?v:""});
+    }};
+  sect("sick","C","B",3,biz);sect("biz","C","B",biz+2,end);sect("vac","G","F",3,end);
+  return {owner,carry,rows,issues};
+}
+let IMP=[];
+$("#impRead").onclick=async()=>{
+  const fs=[...$("#impFile").files];if(!fs.length){toast("เลือกไฟล์ .xlsx ก่อน");return}
+  if(typeof DecompressionStream==="undefined"){toast("เบราว์เซอร์นี้อ่านไฟล์ไม่ได้ — ใช้ Chrome หรือ Edge รุ่นใหม่");return}
+  busy(true);IMP=[];$("#impRes").innerHTML="";
+  try{
+    const byN={};P.forEach(p=>{const k=impNorm(p.name);(byN[k]=byN[k]||[]).push(p)});
+    for(const f of fs){
+      let sheets;try{sheets=await xlsxOpen(await f.arrayBuffer())}catch(e){IMP.push({file:f.name,sheet:"",owner:"",bad:"อ่านไฟล์ไม่ได้: "+e.message,rows:[],issues:[]});continue}
+      const grp=impGroup(f.name);
+      sheets.forEach(sh=>{
+        const x=impSheet(sh);x.file=f.name;x.sheet=sh.name.trim();
+        const key=impNorm(x.owner||x.sheet);
+        let ex=byN[key]||[];
+        if(ex.length>1&&grp)ex=ex.filter(p=>grp.includes(p.type));
+        x.cands=[];
+        if(ex.length===1){x.match=ex[0].id;x.exact=true;x.cands=[ex[0]]}
+        else if(ex.length>1){x.cands=ex}
+        else if(x.owner){x.cands=P.filter(p=>!grp||grp.includes(p.type)).map(p=>({p,k:impLev(key,impNorm(p.name))})).filter(o=>o.k<=2).sort((a,b)=>a.k-b.k).map(o=>o.p).slice(0,3)}
+        // ชื่อแผ่นงาน (ชื่อต้น) ต้องอยู่ในช่อง "ของ ..." — ถ้าไม่ตรง อาจคัดลอกแผ่นงานมาแล้วไม่ได้แก้ชื่อ → ให้เลือกเอง
+        const first=x.sheet.split(/[\s.]/)[0];
+        if(x.exact&&x.owner&&first&&!impNorm(x.owner).includes(first)){x.exact=false;x.issues.push(`ชื่อแผ่นงาน "${x.sheet}" ไม่ตรงกับช่อง "ของ ${x.owner}" — ตรวจไฟล์ก่อน แล้วเลือกเอง`)}
+        x.sel=x.exact&&(x.rows.length||x.carry!==null);
+        IMP.push(x);
+      });
+    }
+    // คนเดียวกันจากหลายแผ่นงาน → เลือกไว้แผ่นแรก
+    const seen={};IMP.forEach(x=>{if(!x.match)return;if(seen[x.match]){x.sel=false;x.issues.push(`ชื่อซ้ำกับแผ่นงาน "${seen[x.match]}"`)}else seen[x.match]=x.sheet});
+    impRender();
+  }finally{busy(false)}
+};
+function impPerson(x){return P.find(p=>p.id===x.match)}
+function impPlan(x){ // รายการที่จะส่งจริงของแถวนี้
+  const p=impPerson(x);if(!p)return {rows:[],skip:[]};
+  const ok=allowedTypes(p),rows=[],skip=[];
+  x.rows.forEach(r=>{if(!ok.includes(r.t))skip.push(`${TYPES[r.t].n} ${range(r.from,r.to)} (ประเภทนี้ไม่มีสิทธิ)`);
+    else if(L.some(l=>l.pid===p.id&&l.t===r.t&&l.from===r.from&&l.to===r.to&&l.st!=="cancel"))skip.push(`${TYPES[r.t].n} ${range(r.from,r.to)} (มีอยู่แล้ว)`);
+    else rows.push(r)});
+  let carry;
+  if(x.carry!==null&&!isEmp(p)){if(x.carry>carryCap(p))skip.push(`วันสะสม ${x.carry} เกินเพดาน ${carryCap(p)} — ไม่ปรับ (ถ้าอายุราชการถึง 10 ปี ตั้งค่าในแท็บบุคลากรก่อนแล้วอ่านไฟล์ใหม่)`);else if(x.carry!==p.carry)carry=x.carry}
+  return {rows,skip,carry};
+}
+function impRender(){
+  const sum=t=>x=>x.rows.filter(r=>r.t===t).reduce((a,r)=>a+r.d,0);
+  const nEx=IMP.filter(x=>x.exact).length,nNear=IMP.filter(x=>!x.exact&&x.cands&&x.cands.length).length,nNo=IMP.length-nEx-nNear;
+  $("#impSum").innerHTML=`<div class="alert ${nNo?"warn":"ok"}" style="margin:0"><div>อ่านได้ ${IMP.length} แผ่นงาน · <b>ชื่อตรงกับทะเบียนกลาง ${nEx} คน</b> · ชื่อใกล้เคียง (ต้องเลือกเอง) ${nNear} · ไม่พบในทะเบียนกลาง ${nNo} (ไม่นำเข้า)</div></div>`;
+  $("#impBody").innerHTML=IMP.map((x,i)=>{
+    const opts=x.cands&&x.cands.length?`<select class="inp" data-impm="${i}" style="min-width:200px"><option value="">— ไม่นำเข้า —</option>${x.cands.map(p=>`<option value="${p.id}" ${p.id===x.match?"selected":""}>${esc(p.name)} · ${esc(p.type)}</option>`).join("")}</select>`
+      :`<span class="note">${x.bad?esc(x.bad):"ไม่พบในทะเบียนกลาง — ไม่นำเข้า"}</span>`;
+    const pl=impPlan(x),p=impPerson(x);
+    const notes=[...x.issues,...pl.skip];
+    const det=x.rows.length?`<details><summary class="note">${x.rows.length} รายการ</summary><div class="note">${x.rows.map(r=>`${TYPES[r.t].n} ${range(r.from,r.to)} ${fmt(r.d)} วัน${r.src==="ลาจากสังกัดเดิม"?" (สังกัดเดิม)":""}${r.raw?` ← "${esc(r.raw)}"`:""}`).join("<br>")}</div></details>`:"";
+    return `<tr style="${x.match?"":"opacity:.6"}"><td><input type="checkbox" data-imps="${i}" ${x.sel?"checked":""} ${x.match?"":"disabled"}></td>
+      <td><div style="font-weight:600">${esc(x.owner||"(ไม่มีชื่อในแผ่นงาน)")}</div><div class="note">แผ่น "${esc(x.sheet)}" · ${esc(x.file)}</div>${det}</td>
+      <td>${opts}${x.exact?` <span class="st ok">ตรงกัน</span>`:x.match?` <span class="st wait">เลือกเอง</span>`:""}</td>
+      <td class="num">${fmt(sum("sick")(x))}</td><td class="num">${fmt(sum("biz")(x))}</td><td class="num">${fmt(sum("vac")(x))}</td>
+      <td class="num">${x.carry===null?"-":p&&!isEmp(p)?(pl.carry!==undefined?`${p.carry}→<b>${x.carry}</b>`:x.carry):x.carry}</td>
+      <td>${notes.length?`<span class="note" style="color:var(--error)">${notes.map(esc).join("<br>")}</span>`:""}</td></tr>`}).join("");
+  $$("[data-impm]").forEach(s=>s.onchange=()=>{const x=IMP[+s.dataset.impm];x.match=+s.value||undefined;x.sel=!!x.match;impRender()});
+  $$("[data-imps]").forEach(b=>b.onchange=()=>{IMP[+b.dataset.imps].sel=b.checked;impSelNote()});
+  $("#impWrap").style.display=IMP.length?"":"none";$("#impBtns").style.display=IMP.length?"":"none";
+  impSelNote();
+}
+function impSelNote(){const s=IMP.filter(x=>x.sel&&x.match);const n=s.reduce((a,x)=>a+impPlan(x).rows.length,0);
+  $("#impSel").textContent=`เลือก ${s.length} คน · การลา ${n} รายการ`;$("#impAll").checked=s.length&&s.length===IMP.filter(x=>x.match).length}
+$("#impAll").onchange=()=>{IMP.forEach(x=>{if(x.match)x.sel=$("#impAll").checked});impRender()};
+$("#impGo").onclick=async()=>{
+  const items=IMP.filter(x=>x.sel&&x.match).map(x=>{const pl=impPlan(x);const it={pid:x.match,rows:pl.rows.map(r=>({t:r.t,from:r.from,to:r.to,d:r.d,src:r.src,note:`นำเข้าจาก Excel แผ่น ${x.sheet}`}))};if(pl.carry!==undefined)it.carry=pl.carry;return it})
+    .filter(it=>it.rows.length||it.carry!==undefined);
+  if(!items.length){toast("ไม่มีรายการใหม่ให้นำเข้า");return}
+  const nRows=items.reduce((a,x)=>a+x.rows.length,0);
+  const ok=await ask(`นำเข้า ${items.length} คน · การลา ${nRows} รายการ`,`พิมพ์คำว่า "นำเข้า" เพื่อยืนยัน`);
+  if(ok!=="นำเข้า"){if(ok!==null)toast("ยกเลิก — ต้องพิมพ์คำว่า นำเข้า");return}
+  const tot={people:0,added:0,dup:0,bad:0,carried:0,carryBad:0},msgs=[];
+  for(let i=0;i<items.length;i+=20){
+    const r=await api("importOld",{items:items.slice(i,i+20)});
+    if(!r){msgs.push(`ชุดที่ ${i/20+1} ไม่สำเร็จ — กดนำเข้าอีกครั้งได้ (รายการที่บันทึกแล้วจะถูกข้าม)`);break}
+    Object.keys(tot).forEach(k=>tot[k]+=(r.stat&&r.stat[k])||0);if(/เกินเพดาน/.test(r.msg))msgs.push(r.msg);
+  }
+  $("#impRes").innerHTML=`<div class="alert ${msgs.length?"warn":"ok"}" style="margin-top:10px"><div>นำเข้าแล้ว ${tot.people} คน · บันทึกการลา ${tot.added} รายการ${tot.dup?` · ข้ามรายการที่มีอยู่แล้ว ${tot.dup}`:""}${tot.bad?` · ข้ามรายการไม่ถูกต้อง ${tot.bad}`:""} · ปรับวันลาสะสม ${tot.carried} คน${msgs.length?"<br>"+msgs.map(esc).join("<br>"):""}</div></div>`;
+  if(IMP.length)impRender();
+};
 
 /* ================= ปฏิทินภาษาไทย (วัน/เดือน/ปี พ.ศ.) =================
    แปลง <input type="date"> ทุกช่อง: ค่าเดิม (.value แบบ ค.ศ. YYYY-MM-DD) ยังใช้ได้เหมือนเดิม
