@@ -84,11 +84,27 @@ main{padding:22px 0 60px}
 .calbox .cal-hd b{font:700 1.05rem/1.3 var(--serif);color:var(--green-950)}
 .calbox .cal-hd button{border:0;background:none;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:50%;font-size:1.1rem}
 .calbox .cal-hd button:hover{background:#f1f8e9;color:var(--green-950)}
-.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);column-gap:2px;row-gap:0;text-align:center}
 .mcal .dw{font-size:.72rem;color:var(--muted);padding:2px 0 6px}
 .mcal span{position:relative;aspect-ratio:1;border-radius:50%;font-size:.86rem;display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.mcal span.out{color:#cfd3ca}.mcal span.we{color:var(--muted)}
-.mcal span.hol{background:#fdf1ef;color:var(--error);font-weight:700}
+.mcal span.out{color:#cfd3ca}
+/* เสาร์-อาทิตย์ = แถบวันหยุดแนวตั้งต่อเนื่องทั้งคอลัมน์ */
+.mcal .dw.we{background:#fbe9e7;color:var(--error);font-weight:700;border-radius:8px 8px 0 0}
+.mcal span.we{background:#fbe9e7;color:#b0413a;border-radius:0}
+.mcal span.we.lastwe{border-radius:0 0 8px 8px}
+.mcal span.hol{background:#f6cfc9;color:var(--error);font-weight:700}
+.mcal span[data-d]{cursor:pointer}
+.mcal span[data-d]:hover{outline:2px solid var(--green-700);outline-offset:-2px}
+.mcal span.sel{background:var(--green-900)!important;color:#fff!important;border-radius:50%}
+.mcal span.sel i{background:#fff}
+.cal-day{margin-top:10px;border:1px solid var(--rule);border-radius:12px;padding:8px 10px;background:#fbfdf8;font-size:.84rem}
+.cal-day .h{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--green-950);margin-bottom:4px}
+.cal-day .h small{font-weight:400;color:var(--muted)}
+.cal-day .h button{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--muted);font-size:1rem}
+.cal-day .r{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:5px 0;border-top:1px dashed var(--rule)}
+.cal-day .r b{font-weight:600}.cal-day .r small{color:var(--muted);width:100%}
+.cal-day .none,.cal-hint{color:var(--muted);font-size:.78rem}
+.cal-hint{margin-top:6px}
 .mcal span.today{box-shadow:inset 0 0 0 2px var(--gold);font-weight:700}
 .mcal span.mine{box-shadow:inset 0 0 0 2px var(--green-800)}
 .mcal span.today.mine{box-shadow:inset 0 0 0 2px var(--gold),0 0 0 2px var(--green-800)}
@@ -1005,17 +1021,42 @@ function renderCal(box){
   const k=box.dataset.show, f=k==="pick"&&$("#fFrom").value, base=f?pd(f):TODAY;
   const d0=new Date(base.getFullYear(),base.getMonth()+(CALM[k]||0),1), y=d0.getFullYear(), m=d0.getMonth();
   const mk=calMarks(k,y,m), first=d0.getDay(), n=new Date(y,m+1,0).getDate(), ti=iso(TODAY), hl=[];
-  let h=`<div><div class="cal-hd"><button type="button" data-cm="-1" aria-label="เดือนก่อน">‹</button><b>${MONTHS[m]} ${y+543}</b><button type="button" data-cm="1" aria-label="เดือนถัดไป">›</button></div><div class="mcal">`+["อา","จ","อ","พ","พฤ","ศ","ส"].map(x=>`<div class="dw">${x}</div>`).join("")+"<span class=out></span>".repeat(first);
+  const click=k!=="pick", sel=click&&CALSEL[k]&&CALSEL[k].startsWith(`${y}-${String(m+1).padStart(2,"0")}`)?CALSEL[k]:null;
+  let h=`<div><div class="cal-hd"><button type="button" data-cm="-1" aria-label="เดือนก่อน">‹</button><b>${MONTHS[m]} ${y+543}</b><button type="button" data-cm="1" aria-label="เดือนถัดไป">›</button></div><div class="mcal">`+["อา","จ","อ","พ","พฤ","ศ","ส"].map((x,i)=>`<div class="dw${i%6?"":" we"}">${x}</div>`).join("")
+    // ช่องว่างก่อนวันที่ 1 — ถ้าตกคอลัมน์ อา. ให้แถบวันหยุดต่อเนื่อง
+    +Array.from({length:first},(_,i)=>`<span class="out${i===0?" we":""}"></span>`).join("");
+  const tail=(7-(first+n)%7)%7;
   for(let dd=1;dd<=n;dd++){const ds=iso(new Date(y,m,dd)),wd=(first+dd-1)%7,hn=HOLI[ds],c=[];
-    if(!(wd%6))c.push("we");if(hn){c.push("hol");hl.push([dd,hn,ds])}if(ds===ti)c.push("today");if(mk[dd]==="mine")c.push("mine");
-    h+=`<span class="${c.join(" ")}"${hn?` title="${esc(hn)}"`:""}>${dd}${mk[dd]==="dot"&&!hn&&wd%6?"<i></i>":""}</span>`}
+    if(!(wd%6)){c.push("we");if(dd+7>n&&(wd===0||!tail))c.push("lastwe")}if(hn){c.push("hol");hl.push([dd,hn,ds])}if(ds===ti)c.push("today");if(mk[dd]==="mine")c.push("mine");if(ds===sel)c.push("sel");
+    h+=`<span class="${c.join(" ")}"${click?` data-d="${ds}"`:""}${hn?` title="${esc(hn)}"`:""}>${dd}${mk[dd]==="dot"&&!hn&&wd%6?"<i></i>":""}</span>`}
+  // ช่องว่างหลังวันสุดท้ายของเดือน — เติมแถบ ส. ให้ครบแถว
+  {for(let i=0;i<tail;i++)h+=`<span class="out${i===tail-1?" we lastwe":""}"></span>`}
   const who=k==="people"?`<span><i style="background:var(--green-800);width:6px;height:6px"></i>มีผู้ลา</span>`:`<span><i style="box-shadow:inset 0 0 0 2px var(--green-800)"></i>${k==="pick"?"ช่วงที่เลือกลา":"วันลา"}</span>`;
-  h+=`</div><div class="cal-key"><span><i style="background:#fdf1ef;box-shadow:inset 0 0 0 1px var(--error)"></i>วันหยุดราชการ</span><span><i style="box-shadow:inset 0 0 0 2px var(--gold)"></i>วันนี้</span>${who}</div></div>`;
+  h+=`</div><div class="cal-key"><span><i style="background:#fbe9e7;border-radius:2px"></i>เสาร์-อาทิตย์</span><span><i style="background:#f6cfc9;box-shadow:inset 0 0 0 1px var(--error)"></i>วันหยุดราชการ</span><span><i style="box-shadow:inset 0 0 0 2px var(--gold)"></i>วันนี้</span>${who}</div></div>`;
+  if(click) h+=sel?calDay(k,sel):`<div class="cal-hint">กดที่วันที่ เพื่อดู${k==="mine"?"วันลาของวันนั้น":"รายชื่อผู้ลาในวันนั้น"}</div>`;
   h+=`<div class="hol-list"><div class="h">วันหยุดราชการเดือน${MONTHS[m]}</div>`+(hl.map(([dd,hn,ds])=>`<div class="${HOLI_NEW[ds]?"new":""}"><b>${dd} ${MS[m]}</b><span>${esc(hn)}</span></div>`).join("")||`<div class="none">ไม่มีวันหยุดราชการในเดือนนี้</div>`)+`<div class="upd">ตรวจล่าสุด ${HOLI_AT?HOLI_AT.toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit"}):"-"} น. · ระบบตรวจวันหยุดใหม่ให้เองทุก 5 นาที</div></div>`;
   box.querySelector(".calwrap").innerHTML=h;
 }
 function renderCals(){$$(".calbox").forEach(b=>{if(b.offsetParent)renderCal(b)})}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-cm]");if(!b)return;const box=b.closest(".calbox"),k=box.dataset.show;CALM[k]=(CALM[k]||0)+ +b.dataset.cm;renderCal(box)});
+// วันที่ที่เลือกในปฏิทิน → รายชื่อผู้ลาในวันนั้น (ปฏิทินรายบุคคล = เฉพาะของคนนั้น)
+const CALSEL={};
+function calDay(k,ds){
+  const pid=k==="mine"?curPid:null, d=pd(ds), wd=d.getDay();
+  const rows=L.filter(x=>x.st!=="no"&&x.st!=="cancel"&&x.from&&x.from<=ds&&(x.to||x.from)>=ds&&(pid==null||x.pid===pid))
+    .sort((a,b)=>(P.find(p=>p.id===a.pid)||{}).name?.localeCompare((P.find(p=>p.id===b.pid)||{}).name||"")||0);
+  const off=HOLI[ds]?`วันหยุดราชการ: ${esc(HOLI[ds])}`:!(wd%6)?`วัน${DOW[wd]} (วันหยุด)`:"";
+  const n=new Set(rows.map(x=>x.pid)).size;
+  return `<div class="cal-day"><div class="h">${thFull(ds)}${pid==null?` <small>· ลา ${n} คน</small>`:""}<button type="button" data-calx aria-label="ปิด">✕</button></div>`
+    +(off?`<div class="none" style="color:var(--error)">${off}</div>`:"")
+    +(rows.map(x=>{const p=P.find(q=>q.id===x.pid)||{};return `<div class="r">${pid==null?`<b>${esc(p.name||"")}</b>`:""}<span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span>${x.st==="wait"?`<span class="st wait">รอผลอนุมัติ</span>`:""}<small>${x.no?esc(x.no)+" · ":""}${range(x.from,x.to||x.from)} · ${fmt(x.d)} วัน${pid==null&&p.div?` · ${esc(p.div)}`:""}</small></div>`}).join("")
+      ||`<div class="none">${pid==null?"ไม่มีผู้ลาในวันนี้":"ไม่มีวันลาในวันนี้"}</div>`)+`</div>`;
+}
+document.addEventListener("click",e=>{
+  const x=e.target.closest("[data-calx]");
+  if(x){const box=x.closest(".calbox");delete CALSEL[box.dataset.show];renderCal(box);return}
+  const s=e.target.closest(".mcal span[data-d]");
+  if(s){const box=s.closest(".calbox"),k=box.dataset.show;CALSEL[k]=CALSEL[k]===s.dataset.d?null:s.dataset.d;renderCal(box);return}
+  const b=e.target.closest("[data-cm]");if(!b)return;const box=b.closest(".calbox"),k=box.dataset.show;CALM[k]=(CALM[k]||0)+ +b.dataset.cm;renderCal(box)});
 const holiSig=o=>Object.keys(o||{}).sort().map(k=>k+"="+o[k]).join("|");
 async function holiPoll(){
   if(!TOKEN||document.hidden||document.body.classList.contains("locked"))return;
