@@ -911,6 +911,18 @@ table.t td{border-bottom:1px solid var(--sunk)}
   <div class="ft"><button class="btn ghost" value="cancel">ยกเลิก</button><button class="btn pri" id="dlgOk" value="ok">บันทึกผล</button></div>
 </form></dialog>
 
+<!-- ปรับสถิติวันลารายบุคคล — ผู้ดูแลสถิติวันลาคนเดียว -->
+<dialog id="adjDlg" class="wide"><form method="dialog">
+  <div class="hd">ปรับสถิติวันลา <span id="adjWho" style="font-weight:400"></span></div>
+  <div class="bd">
+    <div class="alert info" style="margin-top:0"><span>ℹ</span><div>ใช้กับวันลาที่<b>ไม่มีใบลาในระบบ</b> เช่น ลาจากสังกัดเดิมที่ไม่ระบุวันที่ · ใส่จำนวนที่<b>ปรับเพิ่ม</b> (ปรับลดใส่ค่าลบ) ระบบรวมกับใบลาในระบบให้เอง และนับในสถิติบนใบลาที่พิมพ์ด้วย · แก้ได้เฉพาะผู้ดูแลสถิติวันลา ทุกครั้งที่แก้ระบบบันทึกประวัติไว้</div></div>
+    <div class="row2"><div class="field"><label for="adjFy">ปีงบประมาณ</label><select class="inp" id="adjFy"></select></div>
+      <div class="field" id="adjCarryF"><label for="adjCarry">วันลาพักผ่อนสะสมยกมา (วันทำการ)</label><input type="number" class="inp" id="adjCarry" min="0" max="20" step="0.5"></div></div>
+    <div class="tscroll"><table class="t"><thead><tr><th>ประเภท</th><th class="num">จากใบลาในระบบ</th><th>ปรับ (วัน)</th><th>ปรับ (ครั้ง)</th><th>หมายเหตุ</th><th class="num">รวมในสถิติ</th></tr></thead><tbody id="adjRows"></tbody></table></div>
+  </div>
+  <div class="ft"><button class="btn ghost" value="cancel" formnovalidate>ยกเลิก</button><button class="btn pri" id="adjOk" value="ok">บันทึกการปรับ</button></div>
+</form></dialog>
+
 <script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 /* ================= reference data ================= */
@@ -925,6 +937,7 @@ let HOLI={}, ORG={}, DIVHEAD={}, PALAD={name:"",pos:"ปลัดเทศบา
 let CHECKER={name:"",pos:""}; // ผู้ตรวจสอบที่เข้าสู่ระบบ
 let P=[], L=[], CX=[], LOGIN_LIST=[], SETTINGS={LATE_MAX:30}, STAFF_TOTAL=0;
 let TOKEN=null, ACCT_ROLE="user", MUST_CHANGE=false;
+let ADJ=[], STATS_ADMIN=false; // ปรับสถิติวันลา (วัน/ครั้งที่ไม่มีใบลาในระบบ) · ผู้ดูแลสถิติวันลาคนเดียวที่แก้ได้
 const TYPES={
   sick:{n:"ลาป่วย",cls:"sick",quota:60,work:true},
   biz:{n:"ลากิจส่วนตัว",cls:"biz",quota:45,work:true},
@@ -949,6 +962,8 @@ function applyData(d){
   TODAY=pd(d.today);P=d.P;L=d.L;CX=d.CX;HOLI=d.HOLI||{};ORG=d.ORG||{};DIVHEAD=d.DIVHEAD||{};
   if(d.PALAD)PALAD=d.PALAD;if(d.NAYOK)NAYOK=d.NAYOK;SETTINGS=d.settings||SETTINGS;STAFF_TOTAL=d.staffTotal||P.length;
   ME=d.me;ACCT_ROLE=d.role;MUST_CHANGE=!!d.mustChange;
+  ADJ=d.ADJ||[];STATS_ADMIN=!!d.statsAdmin;
+  const sfc=$("#sfCarry");if(sfc){sfc.disabled=!STATS_ADMIN;sfc.title=STATS_ADMIN?"":"แก้ได้เฉพาะผู้ดูแลสถิติวันลา"}
   const me=P.find(p=>p.id===ME);if(me&&ACCT_ROLE==="checker")CHECKER={name:me.name,pos:me.pos+(me.lvl||"")};
   $$(".fyLbl").forEach(e=>e.textContent=CUR_FY());
   HOLI_AT=new Date();
@@ -1048,7 +1063,8 @@ function countDays(from,to,t,half){
 // ปีงบประมาณ (1 ต.ค. – 30 ก.ย.) เป็น พ.ศ. — สถิติ "ลามาแล้ว" นับเฉพาะปีงบประมาณเดียวกัน
 const fyOf=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return (m>=10?y+1:y)+543};
 const CUR_FY=()=>fyOf(iso(TODAY));
-const used=(pid,t,exclNo,fy=CUR_FY())=>L.filter(x=>x.pid===pid&&x.t===t&&x.st==="ok"&&x.no!==exclNo&&fyOf(x.from)===fy).reduce((a,x)=>a+x.d,0);
+const adjOf=(pid,t,fy=CUR_FY())=>ADJ.find(a=>a.pid===pid&&a.t===t&&a.fy===fy)||{d:0,n:0,note:""};
+const used=(pid,t,exclNo,fy=CUR_FY())=>L.filter(x=>x.pid===pid&&x.t===t&&x.st==="ok"&&x.no!==exclNo&&fyOf(x.from)===fy).reduce((a,x)=>a+x.d,0)+adjOf(pid,t,fy).d;
 const pending=(pid,t,fy=CUR_FY())=>L.filter(x=>x.pid===pid&&x.t===t&&x.st==="wait"&&fyOf(x.from)===fy).reduce((a,x)=>a+x.d,0);
 // ลาครั้งสุดท้าย = ใบลาที่อนุญาตแล้วและเริ่มลาแล้ว (ไม่นับใบลาล่วงหน้าที่ยังไม่ถึงวัน) — ค้นทุกปีงบประมาณ
 const lastOf=(pid,t)=>L.filter(x=>x.pid===pid&&(!t||x.t===t)&&x.st==="ok"&&x.from<=iso(TODAY)).sort((a,b)=>b.from.localeCompare(a.from))[0];
@@ -1203,11 +1219,12 @@ function renderPList(){
 }
 function statCard(p,t){
   const ty=TYPES[t],u=used(p.id,t),q=quotaOf(p,t),pe=pending(p.id,t),last=lastOf(p.id,t);
-  const cnt=L.filter(x=>x.pid===p.id&&x.t===t&&x.st==="ok"&&fyOf(x.from)===CUR_FY()).length;
+  const aj=adjOf(p.id,t);
+  const cnt=L.filter(x=>x.pid===p.id&&x.t===t&&x.st==="ok"&&fyOf(x.from)===CUR_FY()).length+aj.n;
   const pct=Math.min(100,u/q*100);
-  let extra="";
+  let extra=aj.d||aj.n||aj.note?`<div class="foot" style="margin-top:4px;color:var(--gold-ink)">รวมการปรับสถิติ ${aj.d>0?"+":""}${fmt(aj.d)} วัน · ${aj.n>0?"+":""}${aj.n} ครั้ง${aj.note?` — ${esc(aj.note)}`:""}</div>`:"";
   if(t==="vac"){
-    extra = isEmp(p)?`<div class="vacbox">สิทธิปีนี้ <b>10</b> วันทำการ (พนักงานจ้างสะสมไม่ได้)</div>`
+    extra += isEmp(p)?`<div class="vacbox">สิทธิปีนี้ <b>10</b> วันทำการ (พนักงานจ้างสะสมไม่ได้)</div>`
       :(()=>{const ts=tenStatus(p);return `<div class="vacbox">สะสม <b>${p.carry}</b> + ปีนี้ <b>10</b> = รวม <b>${p.carry+10}</b> วันทำการ</div>
         ${ROLE==="checker"
           // ผู้ตรวจสอบ: เห็นสถานะ เหตุผล และคำเตือนข้อมูลไม่ครบ
@@ -1253,11 +1270,13 @@ function renderPerson(){
      <div class="tags"><span class="tag ${typeCls(p)}">${p.type}</span>${ACCT_ROLE!=="checker"?"":p.start?`<span class="tag">${isEmp(p)?"เริ่มจ้าง":"บรรจุ"} ${thShort(p.start)} · อายุงาน ${svc(p.start)}</span>`:(ROLE==="checker"?`<span class="tag" style="border-color:#e9b3b0;color:var(--error)">ยังไม่มีวันบรรจุ</span>`:"")}</div></div></div>
    ${lastBanner(p)}
    ${p.type==="พนักงานจ้างตามภารกิจ"&&sb>0?`<div class="alert info"><span>ℹ</span><div>ลาป่วย + ลากิจ รวม <b>${fmt(sb)}</b> / 23 วัน (เงื่อนไขการเลื่อนค่าจ้าง)</div></div>`:""}
+   ${STATS_ADMIN&&ROLE==="checker"?`<div style="display:flex;justify-content:flex-end;margin:-4px 0 10px"><button class="btn gold sm" id="btnAdj">ปรับสถิติวันลา</button></div>`:""}
    <div class="grid ${types.length===3?"g3":"g2"}" style="margin-bottom:16px">${types.map(t=>statCard(p,t)).join("")}</div>
    <div class="card"><div class="hd"><h3>ประวัติการลา</h3><span class="note">ลาครั้งสุดท้าย: ${last?`${TYPES[last.t].n} ${range(last.from,last.to)}`:"-"}</span></div>
    <div class="tscroll"><table class="t"><thead><tr><th>เลขที่</th><th>ประเภท</th><th>ตั้งแต่วันที่</th><th>ถึงวันที่</th><th class="num">วัน</th><th>สถานะ</th><th></th></tr></thead><tbody>
    ${hist.map(x=>`<tr><td>${x.no}</td><td><span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span></td><td>${thFull(x.from)}</td><td>${thFull(x.to)}</td><td class="num">${fmt(x.d)}</td><td>${stOf(x)}${lateChip(x)}${x.src?`<div class="note">${x.src}</div>`:""}${cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">ส่งคืนโดย ${x.returned.by}: ${x.returned.reason}</div>`:""}${ROLE==="user"&&x.st==="wait"&&!canPrint(x)?`<div class="note">${x.checkedBy?"ข้อมูลเปลี่ยน — รอตรวจใหม่":"รอเจ้าหน้าที่ตรวจสอบ · ยังพิมพ์ไม่ได้"}</div>`:""}</td><td style="white-space:nowrap">${x.src||x.st==="cancel"||x.st==="returned"||(ROLE==="user"&&!canPrint(x))?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${x.st==="returned"?`<button class="btn gold sm" data-resub="${x.no}">แก้ไขและยื่นใหม่</button>`:cxBtn(x)}</td></tr>`).join("")||`<tr><td colspan="7" class="note">ยังไม่มีการลา</td></tr>`}
    </tbody></table></div></div>`;
+  if($("#btnAdj"))$("#btnAdj").onclick=()=>openAdj(p.id);
   $$("#pdetail [data-print]").forEach(b=>b.onclick=()=>{printNo=b.dataset.print;go("print")});
   $$("#pdetail [data-cx]").forEach(b=>b.onclick=()=>openCx(b.dataset.cx));
   // ใบลาที่ถูกส่งคืน → โหลดกลับเข้าแบบฟอร์มเพื่อแก้ไขแล้วยื่นใหม่
@@ -1464,6 +1483,39 @@ function sigBlock(name,pos,dateLine=true,suffix="",head=""){
   const row=(lb,v,sx="")=>`<span class="lb">${lb}</span><span class="fx">${v}</span><span class="sx">${sx}</span>`;
   return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${row("(ตำแหน่ง)",pos)}${dateLine?row("วันที่",""):""}</div>`;
 }
+/* ปรับสถิติวันลารายบุคคล (ผู้ดูแลสถิติวันลา) */
+let adjPid=null;
+function adjDraw(){
+  const p=P.find(q=>q.id===adjPid),fy=+$("#adjFy").value,cur=CUR_FY();
+  $("#adjCarryF").style.display=isEmp(p)||fy!==cur?"none":"";
+  // ประเภทเดียวกับฝั่งเซิร์ฟเวอร์ (ชายไม่มีลาคลอด · หญิงไม่มีลาอุปสมบท)
+  const ts=allowedTypes(p).filter(t=>!(p.sex==="ชาย"&&t==="mat")&&!(p.sex==="หญิง"&&t==="ord"));
+  $("#adjRows").innerHTML=ts.map(t=>{
+    const a=adjOf(p.id,t,fy),bd=used(p.id,t,undefined,fy)-a.d,bn=L.filter(x=>x.pid===p.id&&x.t===t&&x.st==="ok"&&fyOf(x.from)===fy).length;
+    return `<tr data-t="${t}" data-bd="${bd}" data-bn="${bn}"><td>${TYPES[t].n}</td><td class="num">${fmt(bd)} วัน · ${bn} ครั้ง</td>
+      <td><input type="number" class="inp" step="0.5" value="${a.d}" data-k="d" style="width:90px"></td>
+      <td><input type="number" class="inp" step="1" value="${a.n}" data-k="n" style="width:80px"></td>
+      <td><input class="inp" value="${esc(a.note||"")}" data-k="note" maxlength="200" placeholder="เช่น ลาจากสังกัดเดิม ไม่ระบุวันที่"></td><td class="num" data-sum></td></tr>`}).join("");
+  adjSum();
+}
+function adjSum(){$$("#adjRows tr").forEach(tr=>{const d=+tr.querySelector("[data-k=d]").value||0,n=+tr.querySelector("[data-k=n]").value||0;
+  const sd=+tr.dataset.bd+d,sn=+tr.dataset.bn+n;tr.querySelector("[data-sum]").innerHTML=`<b style="${sd<0?"color:var(--error)":""}">${fmt(sd)}</b> วัน · ${sn} ครั้ง`})}
+function openAdj(pid){
+  if(!STATS_ADMIN)return;
+  const p=P.find(q=>q.id===pid);if(!p)return;adjPid=pid;
+  const cur=CUR_FY();$("#adjWho").textContent="· "+p.name;
+  $("#adjFy").innerHTML=[cur,cur-1].map(y=>`<option value="${y}">${y}</option>`).join("");$("#adjFy").value=cur;
+  $("#adjCarry").value=p.carry;adjDraw();$("#adjDlg").showModal();
+}
+$("#adjFy").onchange=adjDraw;
+$("#adjRows").addEventListener("input",adjSum);
+$("#adjOk").onclick=e=>{
+  e.preventDefault();
+  const p=P.find(q=>q.id===adjPid),fy=+$("#adjFy").value;
+  const items=$$("#adjRows tr").map(tr=>({t:tr.dataset.t,d:+tr.querySelector("[data-k=d]").value||0,n:+tr.querySelector("[data-k=n]").value||0,note:tr.querySelector("[data-k=note]").value.trim()}));
+  const pl={pid:p.id,fy,items};if(!isEmp(p)&&fy===CUR_FY())pl.carry=+$("#adjCarry").value||0;
+  api("adjStats",pl).then(r=>{if(r)$("#adjDlg").close()});
+};
 function renderPrint(){
   // ลายเซ็นผู้ตรวจสอบโหลดครั้งแรกที่เปิดหน้านี้ แล้ววาดแบบฟอร์มใหม่
   if(SIGS===null)loadSigs().then(()=>{if(curView==="print")renderPrint()});
