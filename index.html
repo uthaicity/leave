@@ -262,6 +262,11 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .sig>.lb{text-align:right;white-space:nowrap}
 .sig>.fx{border-bottom:1px dotted #000;text-align:center;min-height:1.15em;line-height:1.1;color:#0b2a8a;white-space:nowrap;overflow:visible}
 .sig>.sx{white-space:nowrap}
+/* "ขอแสดงความนับถือ" อยู่ในตารางเดียวกับลายมือชื่อ → กึ่งกลางตรงกับชื่อในวงเล็บพอดี */
+.sig>.sh{text-align:center;white-space:nowrap;margin-bottom:1mm}
+/* ลายเซ็นผู้ตรวจสอบ (ภาพ) วางคร่อมเส้นจุดเหมือนเซ็นปากกา */
+.sig>.fx.hasimg{position:relative;height:1.15em}
+.sig>.fx .sigimg{position:absolute;left:50%;bottom:-1mm;transform:translateX(-50%);height:13mm;max-width:none}
 .sheet .sp{height:4mm}
 .sheet .cmt{border-bottom:1px dotted #000;height:7mm}
 /* ยังไม่ผ่านการตรวจสอบ → ลายน้ำ */
@@ -320,6 +325,27 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 /* ---------- หน้าเข้าสู่ระบบ ---------- */
 body.locked>*:not(#login):not(.toast):not(dialog){display:none!important}
 #login{display:none;min-height:100vh}
+/* ---------- ลายเซ็น ---------- */
+#signPage{display:none}
+body.signmode>*:not(#signPage):not(.toast){display:none!important}
+body.signmode #signPage{display:block!important;max-width:900px;margin:0 auto;padding:18px 16px 40px}
+#signPage .sp-hd{font-size:14px;color:var(--muted);margin-bottom:6px}
+#signPage h1{font:800 24px var(--serif);color:var(--green-900);margin:0 0 4px}
+.sp-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.sp-btns .btn{min-height:48px;font-size:17px;padding:0 22px}
+.pad{position:relative;border:2px dashed var(--rule-2);border-radius:14px;background:#fff;height:220px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad.big{height:min(52vh,380px);margin-top:12px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:12px}
+.pad:after{content:"";position:absolute;left:8%;right:8%;bottom:28%;border-bottom:1.5px solid #b9c2b5;pointer-events:none}
+.pad .padx{position:absolute;left:7%;bottom:calc(28% + 2px);color:#9aa596;font-size:18px;pointer-events:none}
+.pad .padhint{position:absolute;left:0;right:0;bottom:10%;text-align:center;color:#9aa596;font-size:13px;pointer-events:none}
+.pad.inked .padhint{display:none}
+dialog.wide{width:min(760px,calc(100vw - 24px))}
+.siglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.sigcard .prev{height:110px;border:1px solid var(--rule);border-radius:12px;background:#fff;display:grid;place-items:center;margin:10px 0 12px}
+.sigcard .prev img{max-height:96px;max-width:92%}
+.sigcard .prev .none{color:var(--muted);font-size:14px}
+.sigcard .btns{display:flex;flex-wrap:wrap;gap:8px}
+.qrbig{width:230px;height:230px;margin:0 auto}.qrbig svg{width:100%;height:100%;display:block}
 body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
 @media (max-width:860px){body.locked #login{grid-template-columns:1fr}}
 .lg-side{position:relative;overflow:hidden;color:#fff;padding:48px 44px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;
@@ -518,6 +544,18 @@ table.t td{border-bottom:1px solid var(--sunk)}
 </style>
 </head>
 <body class="locked">
+<!-- หน้าเซ็นชื่อบน iPad/โทรศัพท์ (เปิดจาก QR · #sign=รหัส) — ไม่ต้องเข้าสู่ระบบ -->
+<section id="signPage" aria-label="เซ็นชื่อผู้ตรวจสอบ">
+  <div class="sp-hd"><b>ระบบควบคุมวันลา</b> · เทศบาลเมืองอุทัยธานี</div>
+  <h1 id="spTitle">บันทึกลายเซ็นผู้ตรวจสอบ</h1>
+  <div id="spWho" class="note">กำลังตรวจลิงก์…</div>
+  <div id="spBody" style="display:none">
+    <div class="pad big"><canvas id="spCv"></canvas><span class="padx">✕</span><span class="padhint">เซ็นชื่อในกรอบนี้ด้วยนิ้วหรือ Apple Pencil</span></div>
+    <div class="sp-btns"><button class="btn ghost" id="spClear">ล้าง / เซ็นใหม่</button><button class="btn pri" id="spSave">บันทึกลายเซ็น</button></div>
+  </div>
+  <div id="spMsg" class="lg-err" style="margin-top:12px"></div>
+</section>
+
 <section id="login" aria-label="เข้าสู่ระบบ">
   <div class="lg-side">
     <div class="lg-brand"><div class="seal"><img src="logo.png" alt="ตราเทศบาลเมืองอุทัยธานี"></div>
@@ -552,6 +590,7 @@ table.t td{border-bottom:1px solid var(--sunk)}
   <button data-v="track" data-roles="checker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg>ติดตามผลอนุมัติ <span class="badge" id="pendBadge">0</span></button>
   <button data-v="print" data-roles="checker user"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์แบบฟอร์ม</button>
   <button data-v="report" data-roles="checker user"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-label-checker="รายงานการลา" data-label-user="รายงานการลาของฉัน">รายงานการลา</span></button>
+  <button data-v="sign" data-roles="checker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17c3-4 5-10 7-10s-1 9 1 9 3-5 5-5-1 5 1 5 3-2 4-3M3 21h18"/></svg>ลายเซ็นผู้ตรวจสอบ</button>
   <button data-v="manage" data-roles="checker"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>จัดการข้อมูล</button>
 </nav>
   <button class="navcard" id="navCard" type="button"></button>
@@ -671,9 +710,19 @@ table.t td{border-bottom:1px solid var(--sunk)}
   </div>
   <div id="printLock" style="margin-bottom:10px"></div>
   <div class="alert info printhelp" style="margin-bottom:14px"><span>🖨</span><div>
-    <b>ตั้งค่าการพิมพ์ให้ได้ 1 หน้า:</b> ขนาดกระดาษ <b>A4</b> · แนวตั้ง · มาตราส่วน <b>100% (ค่าเริ่มต้น)</b> ไม่เลือก "พอดีหน้ากระดาษ" · <b>ปิด "หัวกระดาษและท้ายกระดาษ" (Headers and footers)</b>
+    <b>ตั้งค่าการพิมพ์ให้ได้ 1 หน้า:</b> ขนาดกระดาษ <b>A4</b> · แนวตั้ง · มาตราส่วน <b>100% (ค่าเริ่มต้น)</b> ไม่เลือก "พอดีหน้ากระดาษ" · ระบบไม่พิมพ์วันเวลา/ลิงก์ของเบราว์เซอร์ให้เอง (ถ้ายังเห็น ให้ปิด "หัวกระดาษและท้ายกระดาษ")
     · แนะนำพิมพ์จาก Google Chrome หรือ Microsoft Edge ซึ่งมีหน้าตัวอย่างก่อนพิมพ์ · ตัวอักษรสีน้ำเงินคือข้อมูลที่ระบบเติม เวลาพิมพ์เป็นสีดำ</div></div>
   <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
+</section>
+
+<!-- ============ SIGNATURES ============ -->
+<section class="view" id="v-sign">
+  <div class="pagehead"><div><h2>ลายเซ็นผู้ตรวจสอบ</h2><p>ลายเซ็นแสดงแทนชื่อในช่อง “(ลงชื่อ) … ผู้ตรวจสอบ” ของใบลาที่ตรวจในระบบแล้ว</p><div class="goldrule"></div></div></div>
+  <div class="alert info" style="margin-bottom:16px"><span>✍</span><div>
+    บันทึกลายเซ็นได้ 3 วิธี: <b>สแกน QR</b> แล้วเซ็นบน iPad หรือโทรศัพท์ (ไม่ต้องเข้าสู่ระบบบนเครื่องนั้น) · <b>เซ็นบนเครื่องนี้</b> เหมาะเมื่อเปิดระบบบน iPad อยู่แล้ว · <b>อัปโหลดรูป</b> ลายเซ็นปากกาบนกระดาษขาว (ระบบลบพื้นหลังให้เอง)
+    <br>ลายเซ็นใช้กับใบลาที่ลงนามอิเล็กทรอนิกส์ได้ (ลาป่วย ลากิจส่วนตัว ลาพักผ่อน) และแสดงเฉพาะบนใบลาที่ผู้ตรวจสอบคนนั้นตรวจในระบบแล้วเท่านั้น</div></div>
+  <div class="siglist" id="sigList"></div>
+  <input type="file" id="sigFile" accept="image/*" hidden>
 </section>
 
 <!-- ============ REPORT ============ -->
@@ -811,6 +860,19 @@ table.t td{border-bottom:1px solid var(--sunk)}
   </div>
   <div class="ft"><button class="btn ghost" value="cancel" id="pwCancel" formnovalidate>ยกเลิก</button><button class="btn pri" id="pwOk" value="ok">บันทึกรหัสผ่านใหม่</button></div>
 </form></dialog>
+
+<dialog id="padDlg" class="wide">
+  <div class="hd" id="padTitle">เซ็นชื่อ</div>
+  <div class="bd"><div class="pad"><canvas id="padCv"></canvas><span class="padx">✕</span><span class="padhint">เซ็นชื่อในกรอบนี้ด้วยนิ้วหรือปากกา</span></div><div class="lg-err" id="padErr"></div></div>
+  <div class="ft"><button class="btn ghost" id="padCancel">ยกเลิก</button><button class="btn ghost" id="padClear">ล้าง / เซ็นใหม่</button><button class="btn pri" id="padOk">ใช้ลายเซ็นนี้</button></div>
+</dialog>
+
+<dialog id="qrDlg">
+  <div class="hd">สแกน QR เพื่อเซ็นบน iPad / โทรศัพท์</div>
+  <div class="bd" style="text-align:center"><div id="qrWho" style="font-weight:700;margin-bottom:8px"></div><div id="qrBox" class="qrbig"></div>
+    <div class="note" id="qrNote" style="margin:10px 0"></div><input class="inp" id="qrLink" readonly style="font-size:12px" onclick="this.select()"></div>
+  <div class="ft"><button class="btn ghost" id="qrClose">ปิด</button></div>
+</dialog>
 
 <dialog id="askDlg"><form method="dialog">
   <div class="hd" id="askTitle"></div>
@@ -1043,6 +1105,7 @@ function go(v,push=true){
   if(v==="track") renderTrack();
   if(v==="home") renderHome();
   if(v==="report") renderReport();
+  if(v==="sign") renderSign();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 window.addEventListener("popstate",e=>{
@@ -1392,11 +1455,13 @@ const F=(v,w,cls="")=>`<span class="f ${cls}" ${w?`style="flex-basis:${w}mm"`:""
 const B=on=>`<span class="box ${on?"x":""}"></span>`;
 function dParts(s){if(!s)return["","",""];const d=pd(s);return[d.getDate(),MONTHS[d.getMonth()],be(d)]}
 // ชื่อในวงเล็บกับตำแหน่งอยู่คอลัมน์เดียวกัน จึงกึ่งกลางตรงกันเสมอ
-function sigBlock(name,pos,dateLine=true,suffix=""){
+function sigBlock(name,pos,dateLine=true,suffix="",head=""){
   const row=(lb,v,sx="")=>`<span class="lb">${lb}</span><span class="fx">${v}</span><span class="sx">${sx}</span>`;
-  return `<div class="sig">${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${row("(ตำแหน่ง)",pos)}${dateLine?row("วันที่",""):""}</div>`;
+  return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${row("(ตำแหน่ง)",pos)}${dateLine?row("วันที่",""):""}</div>`;
 }
 function renderPrint(){
+  // ลายเซ็นผู้ตรวจสอบโหลดครั้งแรกที่เปิดหน้านี้ แล้ววาดแบบฟอร์มใหม่
+  if(SIGS===null)loadSigs().then(()=>{if(curView==="print")renderPrint()});
   // ฟอนต์มาถึงหลังวาดครั้งแรก → วัดขนาดใหม่ให้พอดี A4 ด้วยฟอนต์จริง
   if(!loadPrintFont.p)loadPrintFont().then(()=>{if(curView==="print"&&$("#sheet .ln"))fitSheet()});
   const opts=[...L.filter(x=>!x.src&&x.st!=="cancel"),...CX.filter(c=>c.kind!=="recall")].filter(x=>ROLE!=="user"||x.pid===ME).sort((a,b)=>b.no.localeCompare(a.no));
@@ -1439,7 +1504,7 @@ function renderPrint(){
     }
     body+=addr;
   }
-  const applicant=`<div class="c" style="margin:2mm 0 0 70mm">ขอแสดงความนับถือ</div><div style="margin-left:70mm">${sigBlock(p.name,posFull,false)}</div>`;
+  const applicant=`<div style="margin:2mm 0 0 70mm">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>`;
   // stats table
   let stats;
   if(x.t==="vac") stats=`<table class="s"><tr><th>ลามาแล้ว<br>(วันทำการ)</th><th>ลาครั้งนี้<br>(วันทำการ)</th><th>รวมเป็น<br>(วันทำการ)</th></tr><tr><td class="v">${fmt(u)}</td><td class="v">${fmt(x.d)}</td><td class="v">${fmt(u+x.d)}</td></tr></table>`;
@@ -1454,7 +1519,8 @@ function renderPrint(){
     const pos=x.checkedPos||"";
     const row=(lb,v,sx="",cls="")=>`<span class="lb">${lb}</span><span class="fx ${cls}">${v}</span><span class="sx">${sx}</span>`;
     const dt=pd(x.checkedAt.slice(0,10));
-    checker=`<div style="margin-top:3mm"><div class="sig">${row("(ลงชื่อ)",es?chkBy.name.replace(PREFIX,""):"","ผู้ตรวจสอบ",es?"esig":"")}${es?`<span></span><span class="esn">(ลงนามอิเล็กทรอนิกส์)</span><span></span>`:""}${row("(",chkBy.name,")")}${row("(ตำแหน่ง)",pos)}${row("วันที่",es?`${dt.getDate()} ${MS[dt.getMonth()]} ${be(dt)}`:"")}</div>
+    const sg=es&&SIGS&&SIGS[chkBy.name]; // ลายเซ็นที่บันทึกไว้ (หน้า "ลายเซ็นผู้ตรวจสอบ") → ใช้แทนชื่อตัวเอียง
+    checker=`<div style="margin-top:${sg?8:3}mm"><div class="sig">${row("(ลงชื่อ)",es?(sg?`<img class="sigimg" src="${sg}" alt="ลายมือชื่อ ${esc(chkBy.name)}">`:chkBy.name.replace(PREFIX,"")):"","ผู้ตรวจสอบ",es?(sg?"esig hasimg":"esig"):"")}${es?`<span></span><span class="esn">(ลงนามอิเล็กทรอนิกส์)</span><span></span>`:""}${row("(",chkBy.name,")")}${row("(ตำแหน่ง)",pos)}${row("วันที่",es?`${dt.getDate()} ${MS[dt.getMonth()]} ${be(dt)}`:"")}</div>
       <div class="vbox"><div class="qr">${qrSvg(`ตรวจสอบใบลา ${x.no}|รหัส ${x.vcode}|${chkBy.name}|${x.checkedAt}`)}</div><div>ตรวจสอบโดย งานการเจ้าหน้าที่ สำนักปลัดเทศบาล<br>เมื่อ ${fmtTime(x.checkedAt)}<br>เลขที่ใบลา ${x.no}<br>รหัสตรวจสอบ <b style="white-space:nowrap">${x.vcode}</b></div></div></div>`;
   } else {
     checker=`<div style="margin-top:3mm">${sigBlock("","",true,"ผู้ตรวจสอบ")}</div>`;
@@ -1514,7 +1580,7 @@ function cancelSheet(c){
    <div class="ln"><span>จึงขอยกเลิกวันลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(e1,9)}<span>เดือน</span>${F(f1,24)}<span>พ.ศ.</span>${F(g1,13)}</div>
    <div class="ln"><span>ถึงวันที่</span>${F(e2,9)}<span>เดือน</span>${F(f2,24)}<span>พ.ศ.</span>${F(g2,13)}<span>จำนวน</span>${F(fmt(c.d),12)}<span>วัน</span></div>
    ${c.kind==="convert"?`<div class="ln ind"><span>(วันที่หยุดราชการไปแล้วก่อนวันที่ขอยกเลิก ขอนับเป็นวันลากิจส่วนตัว)</span></div>`:""}
-   <div class="c" style="margin:3mm 0 0 70mm">ขอแสดงความนับถือ</div><div style="margin-left:70mm">${sigBlock(p.name,posFull,false)}</div>
+   <div style="margin:3mm 0 0 70mm">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>
    <div class="u" style="margin-top:4mm">ความเห็นผู้บังคับบัญชา</div>
    ${mids.length?mids.map(s=>`<div class="cmt"></div><div style="margin-left:70mm">${sigBlock(s.p,s.r)}</div>`).join(""):`${cmt}`}
    <div class="u" style="margin-top:3mm">คำสั่ง</div><div style="margin:1mm 0 0 20mm">${B(false)} อนุญาต &nbsp;&nbsp; ${B(false)} ไม่อนุญาต</div>${cmt}
@@ -1658,7 +1724,10 @@ function loadPrintFont(){
 }
 async function doPrint(){
   busy(true);
-  try{await Promise.race([loadPrintFont(),new Promise(r=>setTimeout(r,5000))])}finally{busy(false)}
+  try{
+    await Promise.race([Promise.all([loadPrintFont(),curView==="print"?loadSigs():null]),new Promise(r=>setTimeout(r,6000))]);
+    await Promise.all([...document.querySelectorAll("#sheet img")].map(i=>i.decode().catch(()=>{})));
+  }finally{busy(false)}
   window.print();
 }
 // ชื่อไฟล์ PDF ตอนบันทึก (เบราว์เซอร์ใช้ชื่อหน้าเว็บ) — ใส่เลขที่ใบลา ชื่อ ประเภท วันลา ไม่ให้ซ้ำกัน
@@ -2143,12 +2212,148 @@ function enhancePersonSelect(sel){
   clr.onclick=()=>{if(inp.disabled)return;inp.value="";inp.focus();show()};
 }
 
+/* ================= ลายเซ็นผู้ตรวจสอบ ================= */
+// SIGS = {ชื่อผู้ตรวจสอบ: ภาพ PNG} — โหลดเฉพาะเมื่อเปิดหน้าพิมพ์ (ไม่ทำให้การเข้าระบบช้าลง)
+let SIGS=null,SIGS_P=null;
+function loadSigs(force){
+  if(force)SIGS_P=null;
+  if(!SIGS_P)SIGS_P=gs("apiSig",TOKEN,"get").then(r=>{SIGS=r&&r.ok?r.S||{}:(SIGS||{});return SIGS},()=>{SIGS_P=null;SIGS=SIGS||{};return SIGS});
+  return SIGS_P;
+}
+const SIG_INK="#0b2a8a", SIG_MAX=45000;
+/** ตัดขอบว่าง ย่อให้สูงไม่เกิน h px แล้วแปลงเป็น PNG (ย่อต่อจนขนาดไม่เกินที่ Google Sheet รับได้) */
+function sigExport(cv){
+  const g=cv.getContext("2d"),W=cv.width,H=cv.height,a=g.getImageData(0,0,W,H).data;
+  let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(a[(y*W+x)*4+3]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return null;
+  const pad=Math.round(Math.max(x1-x0,y1-y0)*.03)+2;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+  const bw=x1-x0+1,bh=y1-y0+1;
+  for(const th of [180,150,120,96]){
+    const s=Math.min(1,th/bh,720/bw),o=document.createElement("canvas");o.width=Math.max(1,Math.round(bw*s));o.height=Math.max(1,Math.round(bh*s));
+    const og=o.getContext("2d");og.imageSmoothingQuality="high";og.drawImage(cv,x0,y0,bw,bh,0,0,o.width,o.height);
+    const u=o.toDataURL("image/png");if(u.length<=SIG_MAX)return u;
+  }
+  return null;
+}
+/** แผ่นเซ็นชื่อบน canvas — นิ้ว เมาส์ หรือ Apple Pencil (น้ำหนักเส้นตามแรงกด) */
+function makePad(cv){
+  const box=cv.parentElement;let g,dpr,last=null,inked=false;
+  function size(){dpr=Math.max(2,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    g=cv.getContext("2d");g.lineCap="round";g.lineJoin="round";g.strokeStyle=SIG_INK;g.fillStyle=SIG_INK;inked=false;box.classList.remove("inked")}
+  const pt=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*dpr,y:(e.clientY-r.top)*dpr,w:dpr*(e.pointerType==="pen"&&e.pressure>0?1.4+e.pressure*2.6:2.6)}};
+  function seg(a,b){g.lineWidth=(a.w+b.w)/2;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}last=pt(e);g.beginPath();g.arc(last.x,last.y,last.w/2,0,Math.PI*2);g.fill();inked=true;box.classList.add("inked")});
+  cv.addEventListener("pointermove",e=>{if(!last)return;e.preventDefault();const cs=e.getCoalescedEvents?e.getCoalescedEvents():[];(cs.length?cs:[e]).forEach(c=>{const p=pt(c);seg(last,p);last=p})});
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{last=null}));
+  return {size,clear:size,inked:()=>inked,png:()=>inked?sigExport(cv):null};
+}
+/** รูปถ่าย/สแกนลายเซ็นบนกระดาษ → ลบพื้นหลัง เก็บเฉพาะเส้นหมึก (ปรับเป็นสีน้ำเงินเข้ม) */
+async function imgToSig(file){
+  const url=URL.createObjectURL(file),im=new Image();im.src=url;
+  try{await im.decode()}catch(e){URL.revokeObjectURL(url);return null}
+  const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s));
+  const cv=document.createElement("canvas");cv.width=w;cv.height=h;const g=cv.getContext("2d");g.drawImage(im,0,0,w,h);URL.revokeObjectURL(url);
+  const d=g.getImageData(0,0,w,h),a=d.data,hist=new Uint32Array(256),L=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){const l=Math.round(.299*a[i*4]+.587*a[i*4+1]+.114*a[i*4+2]);L[i]=l;hist[l]++}
+  let acc=0,bg=255;for(let v=0;v<256;v++){acc+=hist[v];if(acc>=w*h*.6){bg=v;break}}   // ความสว่างของกระดาษ (พื้นหลังเป็นส่วนใหญ่ของภาพ)
+  const hi=bg*.78,lo=bg*.45,[R,G,B]=[11,42,138];
+  for(let i=0;i<w*h;i++){const t=Math.max(0,Math.min(1,(hi-L[i])/(hi-lo)));a[i*4]=R;a[i*4+1]=G;a[i*4+2]=B;a[i*4+3]=Math.round(t*255)}
+  g.putImageData(d,0,0);
+  return sigExport(cv);
+}
+// หน้า "ลายเซ็นผู้ตรวจสอบ"
+let SIG_LIST=[];
+async function renderSign(){
+  const box=$("#sigList");if(!SIG_LIST.length)box.innerHTML=`<p class="note">กำลังโหลด…</p>`;
+  try{const r=await gs("apiSig",TOKEN,"list");if(r.expired){toast(r.msg);forceLogout();return}if(!r.ok){box.innerHTML=`<p class="note">${esc(r.msg||"โหลดไม่สำเร็จ")}</p>`;return}SIG_LIST=r.list}
+  catch(e){box.innerHTML=`<p class="note">เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ลองใหม่อีกครั้ง</p>`;return}
+  box.innerHTML=SIG_LIST.map(s=>`<div class="card sigcard"><div class="bd"><div style="font-weight:700">${esc(s.name)}</div><div class="note">${esc(s.pos||"")}</div>
+    <div class="prev">${s.png?`<img src="${s.png}" alt="ลายเซ็น ${esc(s.name)}">`:`<span class="none">ยังไม่มีลายเซ็น — ใบลาแสดงชื่อตัวเอียงแทน</span>`}</div>
+    <div class="btns"><button class="btn pri" data-sg="qr" data-id="${s.id}">สแกน QR เซ็นบน iPad</button><button class="btn ghost" data-sg="pad" data-id="${s.id}">เซ็นบนเครื่องนี้</button><button class="btn ghost" data-sg="up" data-id="${s.id}">อัปโหลดรูป</button>${s.png?`<button class="btn ghost" data-sg="del" data-id="${s.id}" style="color:var(--error)">ลบ</button>`:""}</div></div></div>`).join("")||`<p class="note">ยังไม่มีผู้ตรวจสอบในระบบ</p>`;
+}
+async function sigCall(op,p){
+  busy(true);
+  try{const r=await gs("apiSig",TOKEN,op,p);if(r.expired){toast(r.msg);forceLogout();return null}if(!r.ok){toast(r.msg||"ไม่สำเร็จ");return null}return r}
+  catch(e){toast("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ลองใหม่อีกครั้ง");return null}finally{busy(false)}
+}
+async function sigSaved(r){if(!r)return;toast(r.msg||"บันทึกลายเซ็นแล้ว");await loadSigs(true);renderSign()}
+let sigUpId=null,PAD=null,padFor=null;
+$("#sigList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-sg]");if(!b)return;const id=+b.dataset.id,s=SIG_LIST.find(x=>x.id===id);if(!s)return;
+  const op=b.dataset.sg;
+  if(op==="del"){if(!confirm(`ลบลายเซ็นของ ${s.name}?\nใบลาจะกลับไปแสดงชื่อตัวเอียงแทนลายเซ็น`))return;sigSaved(await sigCall("del",{id}))}
+  if(op==="up"){sigUpId=id;$("#sigFile").value="";$("#sigFile").click()}
+  if(op==="pad"){padFor=s;$("#padTitle").textContent="เซ็นชื่อ — "+s.name;$("#padErr").textContent="";$("#padDlg").showModal();PAD=PAD||makePad($("#padCv"));PAD.size()}
+  if(op==="qr")sigQr(s);
+});
+$("#sigFile").onchange=async()=>{
+  const f=$("#sigFile").files[0];if(!f||sigUpId===null)return;
+  busy(true);let png;try{png=await imgToSig(f)}finally{busy(false)}
+  if(!png){toast("อ่านรูปลายเซ็นไม่ได้ — ใช้รูปลายเซ็นปากกาบนกระดาษขาว ถ่ายให้ชัดและเต็มกรอบ");return}
+  padFor=SIG_LIST.find(x=>x.id===sigUpId);sigPreview(png,"ลายเซ็นจากรูป — "+padFor.name);
+};
+// ตัวอย่างก่อนบันทึก (ใช้กล่องเดียวกับแผ่นเซ็น)
+let sigPending=null;
+function sigPreview(png,title){
+  sigPending=png;$("#padTitle").textContent=title;$("#padErr").textContent="ตรวจดูลายเซ็น แล้วกด “ใช้ลายเซ็นนี้” (ถ้าเส้นจางหรือมีเงา ให้ถ่ายรูปใหม่ในที่สว่าง)";
+  $("#padDlg").showModal();PAD=PAD||makePad($("#padCv"));PAD.size();
+  const im=new Image();im.onload=()=>{const cv=$("#padCv"),g=cv.getContext("2d"),s=Math.min(cv.width*.8/im.width,cv.height*.7/im.height);g.drawImage(im,(cv.width-im.width*s)/2,(cv.height-im.height*s)/2,im.width*s,im.height*s);$("#padCv").parentElement.classList.add("inked")};im.src=png;
+}
+$("#padCancel").onclick=()=>{sigPending=null;$("#padDlg").close()};
+$("#padClear").onclick=()=>{sigPending=null;$("#padErr").textContent="";PAD.clear()};
+$("#padOk").onclick=async()=>{
+  const png=sigPending||PAD.png();
+  if(!png){$("#padErr").textContent="ยังไม่ได้เซ็นชื่อ";return}
+  const r=await sigCall("put",{id:padFor.id,png});if(r){sigPending=null;$("#padDlg").close();sigSaved(r)}
+};
+window.addEventListener("resize",()=>{if(PAD&&$("#padDlg").open&&!PAD.inked())PAD.size()});
+// QR → เซ็นบน iPad/โทรศัพท์ (รหัสใช้ครั้งเดียว อายุ 10 นาที) แล้วคอมพิวเตอร์รอผลเอง
+let qrTimer=null;
+async function sigQr(s){
+  const r=await sigCall("tok",{id:s.id});if(!r)return;
+  const link="https:\/\/uthaicity.github.io/leave/#sign="+r.code,end=Date.now()+r.sec*1000;
+  $("#qrWho").textContent=s.name;$("#qrBox").innerHTML=qrSvg(link);$("#qrLink").value=link;
+  $("#qrDlg").showModal();clearInterval(qrTimer);let n=0;
+  const tick=async()=>{
+    const left=Math.max(0,Math.round((end-Date.now())/1000));
+    $("#qrNote").textContent=left?`เปิดกล้อง iPad/โทรศัพท์สแกน QR นี้ แล้วเซ็นชื่อ · หน้านี้จะอัปเดตเองเมื่อบันทึกแล้ว (เหลือเวลา ${Math.floor(left/60)}:${String(left%60).padStart(2,"0")} นาที)`:"QR หมดอายุแล้ว — ปิดแล้วกดขอ QR ใหม่";
+    if(!left){clearInterval(qrTimer);return}
+    if(++n%3)return;   // ถามเซิร์ฟเวอร์ทุก 3 วินาที
+    try{const p=await gs("apiSig",TOKEN,"poll",{code:r.code});if(p.ok&&p.done){clearInterval(qrTimer);$("#qrDlg").close();sigSaved({msg:"บันทึกลายเซ็นของ "+s.name+" จาก iPad/โทรศัพท์แล้ว"})}}catch(e){}
+  };
+  tick();qrTimer=setInterval(tick,1000);
+}
+$("#qrClose").onclick=()=>$("#qrDlg").close();
+$("#qrDlg").addEventListener("close",()=>clearInterval(qrTimer));
+// หน้าเซ็นบน iPad/โทรศัพท์ (เปิดจากลิงก์ใน QR)
+const SIGN_CODE=(location.hash.match(/^#sign=([0-9a-f]{40})$/)||[])[1];
+async function signPage(){
+  document.body.classList.remove("locked");document.body.classList.add("signmode");
+  const msg=t=>{$("#spMsg").textContent=t};
+  let r;try{r=await gs("apiSignPad",SIGN_CODE,"")}catch(e){$("#spWho").textContent="";msg("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่");return}
+  if(!r.ok){$("#spWho").textContent="";msg(r.msg);return}
+  $("#spWho").innerHTML=`ลายเซ็นของ <b>${esc(r.name)}</b> ${esc(r.pos||"")} — ใช้ในช่องผู้ตรวจสอบของใบลา`;
+  $("#spBody").style.display="";const pad=makePad($("#spCv"));pad.size();
+  window.addEventListener("resize",()=>{if(!pad.inked())pad.size()});
+  $("#spClear").onclick=()=>{msg("");pad.clear()};
+  $("#spSave").onclick=async()=>{
+    const png=pad.png();if(!png){msg("ยังไม่ได้เซ็นชื่อ");return}
+    $("#spSave").disabled=true;msg("กำลังบันทึก…");
+    try{const s=await gs("apiSignPad",SIGN_CODE,png);
+      if(!s.ok){msg(s.msg);$("#spSave").disabled=false;return}
+      $("#spBody").style.display="none";$("#spTitle").textContent="บันทึกลายเซ็นแล้ว ✓";$("#spWho").textContent="ลายเซ็นของ "+s.name+" ส่งเข้าระบบแล้ว ปิดหน้านี้ได้เลย";msg("");
+    }catch(e){msg("บันทึกไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดบันทึกอีกครั้ง");$("#spSave").disabled=false}
+  };
+}
+
 /* ================= init ================= */
 $("#askOk").onclick=e=>{if(!$("#askInp").value.trim()){e.preventDefault();$("#askErr").textContent="กรุณากรอกข้อมูล"}};
 enhanceDates();
 enhancePersonSelect($("#fPerson"));enhancePersonSelect($("#hPerson"));
 $$(".fyLbl").forEach(e=>e.textContent=CUR_FY());
 (async function init(){
+  if(SIGN_CODE){signPage();return}   // เปิดจาก QR เพื่อเซ็นชื่อ — ไม่ต้องเข้าสู่ระบบ
   document.body.classList.add("locked");
   // ขอรายชื่อหน้าเข้าสู่ระบบกับตรวจ token ที่จำไว้พร้อมกัน (เดิมรอทีละอย่าง เสียเวลาไปหนึ่งรอบ)
   const listP=gs("apiLoginList").then(l=>{LOGIN_LIST=l;return true},()=>false);
