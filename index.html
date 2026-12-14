@@ -255,44 +255,51 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 /* ---------- printable form (A4) ---------- */
 .printbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .sheetwrap{background:#e9ebe4;border-radius:var(--r-card);padding:24px;overflow:auto;border:1px solid var(--rule)}
-.sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:14mm 18mm 12mm 22mm;
-  font-family:"LeaveSarabun","TH Sarabun New","TH SarabunPSK","Sarabun",sans-serif;font-size:16pt;line-height:1.28;color:#000}
+/* แบบพิมพ์ "ตายตัว" ตามแบบกระดาษ: แผ่น A4 พอดี 210×297 มม. ตัวอักษร 16pt ทุกบรรทัดสูงเท่ากัน (1.2em)
+   ไม่ย่อทั้งแผ่น · ข้อความยาวเกินช่องย่อเฉพาะช่องนั้น · จุดไข่ปลาอยู่บนเส้นบรรทัดระดับเดียวกันทุกช่อง */
+.sheet{width:210mm;height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:10.5mm 17mm 9mm 21mm;overflow:hidden;
+  font-family:"LeaveSarabun","TH Sarabun New","TH SarabunPSK","Sarabun",sans-serif;font-size:16pt;line-height:1.2;color:#000}
 .sheet .c{text-align:center}.sheet .r{text-align:right}
-.sheet h4{margin:0;text-align:center;font-size:17pt;font-weight:700}
-.sheet .ln{display:flex;align-items:baseline;gap:0;white-space:nowrap;margin:0}
-.sheet .ln.ind{padding-left:20mm}
-.sheet .ln>span:not(.f){flex:none}
-.f{display:inline-block;border-bottom:1px dotted #000;text-align:center;padding:0 4px;line-height:1.1;color:#0b2a8a;flex:0 1 14mm;white-space:nowrap}
-.f.grow{flex:1 1 auto}.f.l{text-align:left}
-.sheet .ln>span:not(.f){padding:0 2px}
-.sheet .ln>.f{padding:0 2px}
-.box{display:inline-block;width:11pt;height:11pt;border:1px solid #000;vertical-align:-1pt;margin:0 3px;position:relative}
-.box.x:after{content:"✓";position:absolute;left:0;top:-7pt;font-size:15pt;color:#0b2a8a}
-.sheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:3mm}
+.sheet h4{margin:0;text-align:center;font-size:17pt;font-weight:700;line-height:1.2}
+.sheet .ln{display:flex;align-items:flex-end;gap:0;white-space:nowrap;margin:0;height:1.2em}
+.sheet .ln.ind{padding-left:19mm}
+.sheet .ln>span:not(.f){flex:none;padding:0 2px}
+.f{display:inline-block;text-align:center;padding:0 3px;color:#0b2a8a;white-space:nowrap;overflow:hidden;height:1.2em;line-height:1.2em;flex:0 0 auto;
+  background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
+.f.grow{flex:1 1 0;min-width:8mm}.f.l{text-align:left}
+.box{display:inline-block;width:11pt;height:11pt;border:1px solid #000;margin:0 3px .27em;position:relative;flex:none;align-self:flex-end}
+.box.x:after{content:"✓";position:absolute;left:0;top:-7pt;font-size:15pt;line-height:1;color:#0b2a8a}
+.sheet .req{display:grid;grid-template-columns:17mm 34mm 1fr;grid-template-rows:repeat(3,1.2em);margin-left:19mm}
+.sheet .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;margin-top:1mm}
+.sheet .h{font-weight:700;text-align:center}
 .sheet table.s{border-collapse:collapse;width:100%;text-align:center;font-size:15pt}
-.sheet table.s td,.sheet table.s th{border:1px solid #000;padding:1px 4px;font-weight:400;line-height:1.15}
-.sheet table.s td.v{color:#0b2a8a;height:9mm}
-.sheet .u{text-decoration:underline;font-weight:700}
-/* ลายมือชื่อ: ชื่อในวงเล็บและตำแหน่งอยู่คอลัมน์เดียวกัน จัดกึ่งกลางตรงกัน */
-.sig{margin-top:1mm;display:grid;grid-template-columns:auto 1fr auto;column-gap:3px;align-items:end}
-.sig>.lb{text-align:right;white-space:nowrap}
-.sig>.fx{border-bottom:1px dotted #000;text-align:center;min-height:1.15em;line-height:1.1;color:#0b2a8a;white-space:nowrap;overflow:visible}
-.sig>.sx{white-space:nowrap}
+.sheet table.s td,.sheet table.s th{border:1px solid #000;padding:0 4px;font-weight:400;line-height:1.1}
+.sheet table.s td.v{color:#0b2a8a}
+.sheet table.s.vac td.v{height:12mm}
+.sheet .u{text-decoration:underline;font-weight:700;white-space:nowrap}
+.sheet .appl{margin-left:66mm;width:88mm}
+/* ลายมือชื่อ: ชื่อในวงเล็บและตำแหน่งอยู่คอลัมน์เดียวกัน จัดกึ่งกลางตรงกัน · เหนือบรรทัด (ลงชื่อ) เว้นว่าง 12pt ไว้ลงลายมือชื่อ */
+.sig{display:grid;grid-template-columns:auto 1fr auto;column-gap:3px;align-items:end;grid-auto-rows:auto}
+.sig>.sgap{grid-column:1/-1;height:.75em}
+.sig>.lb{text-align:right;white-space:nowrap;line-height:1.2em}
+.sig>.fx{text-align:center;height:1.2em;line-height:1.2em;color:#0b2a8a;white-space:nowrap;overflow:hidden;
+  background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
+.sig>.sx{white-space:nowrap;line-height:1.2em}
 /* "ขอแสดงความนับถือ" อยู่ในตารางเดียวกับลายมือชื่อ → กึ่งกลางตรงกับชื่อในวงเล็บพอดี */
-.sig>.sh{text-align:center;white-space:nowrap;margin-bottom:1mm}
+.sig>.sh{text-align:center;white-space:nowrap;line-height:1.2em}
 /* ลายเซ็นผู้ตรวจสอบ (ภาพ) วางคร่อมเส้นจุดเหมือนเซ็นปากกา */
-.sig>.fx.hasimg{position:relative;height:1.15em}
+.sig>.fx.hasimg{position:relative;overflow:visible}
 .sig>.fx .sigimg{position:absolute;left:50%;bottom:-1mm;transform:translateX(-50%);height:13mm;max-width:none}
 .sheet .sp{height:4mm}
-.sheet .cmt{border-bottom:1px dotted #000;height:7mm}
+.sheet .cmt{height:1.2em;background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
 /* ยังไม่ผ่านการตรวจสอบ → ลายน้ำ */
 .sheet{position:relative}
 .sheet.wm:after{content:"ยังไม่ผ่านการตรวจสอบ";position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-30deg);font:700 48pt "LeaveSarabun","TH Sarabun New","Sarabun",sans-serif;color:rgba(172,26,28,.18);border:4px solid rgba(172,26,28,.18);padding:2mm 8mm;white-space:nowrap;pointer-events:none}
 /* ลงนามอิเล็กทรอนิกส์ + กรอบรหัสตรวจสอบ */
 .sig>.fx.esig{font-style:italic;font-weight:700;color:#0b2a8a;letter-spacing:.02em}
-.sig>.esn{grid-column:2;text-align:center;font-size:.72em;line-height:1;margin-top:-1px}
-.vbox{display:flex;gap:2mm;align-items:center;border:1px solid #000;padding:1.2mm 2mm;margin-top:1.5mm;font-size:.74em;line-height:1.25}
-.vbox .qr{width:16mm;height:16mm;flex:none}.vbox .qr svg{width:100%;height:100%;display:block}
+.sig>.esn{grid-column:2;text-align:center;font-size:.6em;line-height:1;margin-top:-1px}
+.vbox{display:flex;gap:2mm;align-items:center;border:1px solid #000;padding:1mm 2mm;margin-top:1.5mm;font-size:.62em;line-height:1.2}
+.vbox .qr{width:14mm;height:14mm;flex:none}.vbox .qr svg{width:100%;height:100%;display:block}
 .printlock{background:var(--error-soft);color:var(--error);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
 @media print{.sig>.fx.esig{color:#000}}
 /* การพิมพ์ใบลา: @page ขอบ 0 แล้วเว้นขอบด้วย padding ของแผ่นแทน (ระยะขอบเท่าเดิม 14/18/12/22 มม.)
@@ -313,9 +320,9 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
   .rep{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}
   #v-print .pagehead,#v-print .printbar,#v-print .printhelp{display:none!important}
   .sheetwrap{background:none;padding:0;border:0;border-radius:0;overflow:visible}
-  .sheet{box-shadow:none;margin:0;padding:14mm 18mm 12mm 22mm;width:auto;min-height:0!important;height:auto;page-break-after:avoid}
-  /* ไม่ใช้ break-inside:avoid — ถ้าแผ่นสูงเกินหน้า เบราว์เซอร์จะดันทั้งแผ่นไปหน้า 2 แล้วเหลือหน้า 1 ว่าง */
-  .f{color:#000}.box.x:after{color:#000}.sheet table.s td.v{color:#000}
+  /* แผ่นสูง 296 มม. (ต่ำกว่า A4 เล็กน้อย กันปัดเศษแล้วล้นเป็นหน้า 2 ว่าง) เนื้อหาเกินถูกตัด ไม่ล้นไปหน้า 2 */
+  .sheet{box-shadow:none;margin:0;height:296mm;page-break-after:avoid}
+  .f,.sig>.fx{color:#000}.box.x:after{color:#000}.sheet table.s td.v{color:#000}
 }
 .note{font-size:13px;color:var(--muted)}
 .userchip{cursor:pointer;background:none;font:inherit}
@@ -724,13 +731,13 @@ table.t td{border-bottom:1px solid var(--sunk)}
   <div class="printbar">
     <button class="btn ghost" onclick="goBack()" title="กลับไปหน้าก่อนหน้า">← ย้อนกลับ</button>
     <select class="inp" id="pSel" style="max-width:520px"></select>
-    <button class="btn pri" onclick="doPrint()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์ (A4)</button>
-    <button class="btn ghost" id="btnPdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 15h6M12 12v6"/></svg>บันทึกเป็น PDF</button>
+    <button class="btn pri" id="btnPdf" title="สร้างไฟล์ PDF A4 หน้าเดียว หน้าตาเหมือนกันทุกเครื่อง"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 15h6M12 12v6"/></svg>ดาวน์โหลด PDF (แนะนำ)</button>
+    <button class="btn ghost" onclick="doPrint()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์ทันที (A4)</button>
     <span class="note" id="fitNote"></span>
   </div>
   <div id="printLock" style="margin-bottom:10px"></div>
   <div class="alert info printhelp" style="margin-bottom:14px"><span>🖨</span><div>
-    <b>ตั้งค่าการพิมพ์ให้ได้ 1 หน้า:</b> ขนาดกระดาษ <b>A4</b> · แนวตั้ง · มาตราส่วน <b>100% (ค่าเริ่มต้น)</b> ไม่เลือก "พอดีหน้ากระดาษ" · ระบบไม่พิมพ์วันเวลา/ลิงก์ของเบราว์เซอร์ให้เอง (ถ้ายังเห็น ให้ปิด "หัวกระดาษและท้ายกระดาษ")
+    <b>แนะนำ: กด “ดาวน์โหลด PDF”</b> แล้วเปิดไฟล์สั่งพิมพ์ — ได้แบบฟอร์ม 16pt หน้าตาเดียวกันทุกเครื่องทุกเบราว์เซอร์ · <b>ถ้าพิมพ์ทันที:</b> ขนาดกระดาษ <b>A4</b> · แนวตั้ง · มาตราส่วน <b>100% (ค่าเริ่มต้น)</b> ไม่เลือก "พอดีหน้ากระดาษ" · ระบบไม่พิมพ์วันเวลา/ลิงก์ของเบราว์เซอร์ให้เอง (ถ้ายังเห็น ให้ปิด "หัวกระดาษและท้ายกระดาษ")
     · แนะนำพิมพ์จาก Google Chrome หรือ Microsoft Edge ซึ่งมีหน้าตัวอย่างก่อนพิมพ์ · ตัวอักษรสีน้ำเงินคือข้อมูลที่ระบบเติม เวลาพิมพ์เป็นสีดำ</div></div>
   <div class="sheetwrap"><div class="sheet" id="sheet"></div></div>
 </section>
@@ -1516,13 +1523,14 @@ $("#cxOk").onclick=e=>{
 };
 
 /* ================= PRINT ================= */
-const F=(v,w,cls="")=>`<span class="f ${cls}" ${w?`style="flex-basis:${w}mm"`:""}>${v??""}</span>`;
+// ช่องกรอกในแบบพิมพ์: ไม่มีข้อมูล → "-" กึ่งกลาง (เส้นจุดทุกช่องจึงอยู่ระดับเดียวกัน) · w = ความกว้าง มม.
+const F=(v,w,cls="")=>`<span class="f ${cls}"${w?` style="width:${w}mm"`:""}>${v===""||v==null?"-":v}</span>`;
 const B=on=>`<span class="box ${on?"x":""}"></span>`;
 function dParts(s){if(!s)return["","",""];const d=pd(s);return[d.getDate(),MONTHS[d.getMonth()],be(d)]}
-// ชื่อในวงเล็บกับตำแหน่งอยู่คอลัมน์เดียวกัน จึงกึ่งกลางตรงกันเสมอ
-function sigBlock(name,pos,dateLine=true,suffix="",head=""){
+// ชื่อในวงเล็บกับตำแหน่งอยู่คอลัมน์เดียวกัน จึงกึ่งกลางตรงกันเสมอ · เหนือบรรทัด (ลงชื่อ) เว้นว่าง 12pt
+function sigBlock(name,pos,dateLine=true,suffix="",head="",posLine=true){
   const row=(lb,v,sx="")=>`<span class="lb">${lb}</span><span class="fx">${v}</span><span class="sx">${sx}</span>`;
-  return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${row("(ตำแหน่ง)",pos)}${dateLine?row("วันที่",""):""}</div>`;
+  return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}<span class="sgap"></span>${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${posLine?row("(ตำแหน่ง)",pos):""}${dateLine?row("วันที่",""):""}</div>`;
 }
 /* ปรับสถิติวันลารายบุคคล (ผู้ดูแลสถิติวันลา) */
 let adjPid=null;
@@ -1574,68 +1582,80 @@ function renderPrint(){
   const subj={sick:"ขอลาป่วย",biz:"ขอลากิจส่วนตัว",vac:"ขอลาพักผ่อน",mat:"ขอลาคลอดบุตร",ord:"ขอลาอุปสมบท"}[x.t];
   const posFull=p.pos+(p.lvl&&!/^(หัวหน้า|ผู้อำนวยการ|ปลัด|รองปลัด)/.test(p.pos)?p.lvl:"");
   const last=L.filter(l=>l.pid===p.id&&l.t===x.t&&l.st==="ok"&&l.from<x.from).sort((a,b)=>b.from.localeCompare(a.from))[0];
-  const head=`<div class="r"><div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",62)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,30)}<span>พ.ศ.</span>${F(yn,18)}</div></div>
-   <div class="ln"><span>เรื่อง</span>${F(subj,70,"l")}</div><div class="ln"><span>เรียน</span>${F(fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r,70,"l")}</div>`;
+  const finPos=fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r;
+  const head=`<div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
+   <div class="ln"><span>เรื่อง</span>${F(subj,71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l")}</div>`;
   const reasonTxt=x.reason||(x.t==="sick"?"ป่วย":x.t==="biz"?"ติดธุระส่วนตัว":"");
+  const ngan=(p.ngan||"").replace(/^งาน/,""), fai=(p.fai||"").replace(/^ฝ่าย/,"");
   let body="";
-  const addr=`<div class="ln"><span>ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่</span>${F(x.addr||"บ้านเลขที่ 12 ถ.ศรีอุทัย ต.อุทัยใหม่ อ.เมือง จ.อุทัยธานี","","grow l")}</div><div class="ln"><span>หมายเลขโทรศัพท์</span>${F(x.tel||"08x-xxx-xxxx",50)}</div>`;
-  const dur=`<span>ตั้งแต่วันที่</span>${F(d1,9)}<span>เดือน</span>${F(m1,24)}<span>พ.ศ.</span>${F(y1,13)}<span>ถึงวันที่</span>${F(d2,9)}<span>เดือน</span>${F(m2,24)}<span>พ.ศ.</span>${F(y2,13)}<span>มีกำหนด</span>${F(fmt(x.d),9)}<span>วัน</span>`;
+  // ตามแบบกระดาษ: พักผ่อน = ที่ติดต่อ 1 บรรทัด + โทรศัพท์ 1 บรรทัด
+  const addr=`<div class="ln"><span>ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่</span>${F(x.addr,"","grow l")}</div><div class="ln"><span>หมายเลขโทรศัพท์</span>${F(x.tel,53)}</div>`;
+  const dur=pre=>`<span>${pre}</span>${F(d1,8)}<span>เดือน</span>${F(m1,21)}<span>พ.ศ.</span>${F(y1,12)}<span>ถึงวันที่</span>${F(d2,8)}<span>เดือน</span>${F(m2,21)}<span>พ.ศ.</span>${F(y2,12)}<span>มีกำหนด</span>${F(fmt(x.d),"","grow")}<span>วัน</span>`;
+  // ขอลา: ช่องสี่เหลี่ยมเรียงลงแนวตั้งอยู่หน้า "เนื่องจาก" (แบบกระดาษ)
+  const req=`<div class="req"><div class="ln" style="grid-area:2/1">ขอลา</div><div class="ln" style="grid-area:1/2">${B(x.t==="sick")}<span>ป่วย</span></div><div class="ln" style="grid-area:2/2">${B(x.t==="biz")}<span>กิจส่วนตัว</span></div><div class="ln" style="grid-area:3/2">${B(x.t==="mat")}<span>คลอดบุตร</span></div><div class="ln" style="grid-area:2/3"><span>เนื่องจาก</span>${F(reasonTxt,"","grow l")}</div></div>`;
+  // ลาครั้งสุดท้าย + ที่ติดต่อ + โทรศัพท์ (ป่วย/กิจ/คลอด) — 3 บรรทัดตามแบบกระดาษ
+  const [l1,l2,l3]=dParts(last&&last.from),[l4,l5,l6]=dParts(last&&last.to);
+  const lastLines=`<div class="ln"><span>ข้าพเจ้าได้ลา</span>${B(last&&x.t==="sick")}<span>ป่วย</span>${B(last&&x.t==="biz")}<span>กิจส่วนตัว</span>${B(last&&x.t==="mat")}<span>คลอดบุตร ครั้งสุดท้ายตั้งแต่วันที่</span>${F(l1,8)}<span>เดือน</span>${F(l2,19)}<span>พ.ศ.</span>${F(l3,"","grow")}</div>
+   <div class="ln"><span>ถึงวันที่</span>${F(l4,8)}<span>เดือน</span>${F(l5,19)}<span>พ.ศ.</span>${F(l6,13)}<span>มีกำหนด</span>${F(last?fmt(last.d):"",10)}<span>วัน ในระหว่างลาจะติดต่อกับข้าพเจ้าได้ที่</span></div>
+   <div class="ln">${F(x.addr,"","grow l")}<span>หมายเลขโทรศัพท์</span>${F(x.tel,35)}</div>`;
   if(emp){
     body=`<div class="ln ind"><span>ข้าพเจ้า</span>${F(p.name,"","grow")}<span>พนักงานจ้าง</span>${B(p.type==="พนักงานจ้างตามภารกิจ")}<span>ตามภารกิจ</span>${B(p.type==="พนักงานจ้างทั่วไป")}<span>ทั่วไป</span></div>
-     <div class="ln"><span>ตำแหน่ง</span>${F(p.pos,48)}<span>งาน</span>${F(p.ngan.replace(/^งาน/,""),40)}<span>ฝ่าย</span>${F(p.fai.replace(/^ฝ่าย/,""),"","grow")}</div>`;
-    if(x.t==="vac") body+=`<div class="ln"><span>กอง/สำนัก</span>${F(p.div,45)}<span>มีสิทธิลาพักผ่อนประจำปีนี้อีก 10 วันทำการ ขอลาพักผ่อน</span></div><div class="ln">${dur}</div>`;
-    else body+=`<div class="ln"><span>กอง/สำนัก</span>${F(p.div,60)}<span>ขอลา</span>${B(x.t==="sick")}<span>ป่วย</span>${B(x.t==="biz")}<span>กิจส่วนตัว</span>${B(x.t==="mat")}<span>คลอดบุตร</span></div><div class="ln"><span>เนื่องจาก</span>${F(reasonTxt,"","grow l")}</div><div class="ln">${dur}</div>
-      <div class="ln"><span>ข้าพเจ้าได้ลา</span>${B(last&&x.t==="sick")}<span>ป่วย</span>${B(last&&x.t==="biz")}<span>กิจส่วนตัว</span>${B(last&&x.t==="mat")}<span>คลอดบุตร ครั้งสุดท้ายตั้งแต่วันที่</span>${F(last?thFull(last.from):"-","","grow")}</div><div class="ln"><span>ถึงวันที่</span>${F(last?thFull(last.to):"-",50)}<span>มีกำหนด</span>${F(last?fmt(last.d):"-",12)}<span>วัน</span></div>`;
-    body+=addr;
+     <div class="ln"><span>ตำแหน่ง</span>${F(p.pos,50)}<span>งาน</span>${F(ngan,40)}<span>ฝ่าย</span>${F(fai,"","grow")}</div>`;
+    if(x.t==="vac") body+=`<div class="ln"><span>กอง/สำนัก</span>${F(p.div,"","grow")}<span>มีสิทธิลาพักผ่อนประจำปีนี้อีก ๑๐ วันทำการ ขอลาพักผ่อนตั้งแต่</span></div><div class="ln">${dur("วันที่")}</div>${addr}`;
+    else body+=`<div class="ln"><span>กอง/สำนัก</span>${F(p.div,61)}</div>${req}<div class="ln">${dur("ตั้งแต่วันที่")}</div>${lastLines}`;
   } else {
-    body=`<div class="ln ind"><span>ข้าพเจ้า</span>${F(p.name,"","grow")}<span>ตำแหน่ง</span>${F(posFull,62)}</div>`;
-    if(x.t==="vac"){
-      body+=`<div class="ln"><span>งาน</span>${F(p.ngan.replace(/^งาน/,""),42)}<span>ฝ่าย</span>${F(p.fai.replace(/^ฝ่าย/,""),36)}<span>กอง/สำนัก</span>${F(p.div,"","grow")}</div>
-       <div class="ln"><span>มีวันลาพักผ่อนสะสม</span>${F(p.carry,10)}<span>วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก 10 วันทำการ รวมเป็น</span>${F(p.carry+10,10)}<span>วันทำการ</span></div>
-       <div class="ln"><span>ขอลาพักผ่อน</span>${dur}</div>`;
-    } else {
-      body+=`<div class="ln"><span>ระดับ</span>${F(p.lvl,40)}<span>สังกัด</span>${F([p.ngan,p.fai,p.div].filter(Boolean).join(" "),"","grow l")}</div>
-       <div style="display:flex;align-items:center;gap:6mm;margin:1mm 0 1mm 18mm"><span>ขอลา</span><div>${B(x.t==="sick")} ป่วย<br>${B(x.t==="biz")} กิจส่วนตัว<br>${B(x.t==="mat")} คลอดบุตร</div><div class="ln" style="flex:1"><span>เนื่องจาก</span>${F(reasonTxt,"","grow l")}</div></div>
-       <div class="ln">${dur}</div>
-       <div class="ln"><span>ข้าพเจ้าได้ลา</span>${B(last&&x.t==="sick")}<span>ป่วย</span>${B(last&&x.t==="biz")}<span>กิจส่วนตัว</span>${B(last&&x.t==="mat")}<span>คลอดบุตร ครั้งสุดท้ายตั้งแต่วันที่</span>${F(last?thFull(last.from):"-","","grow")}</div>
-       <div class="ln"><span>ถึงวันที่</span>${F(last?thFull(last.to):"-",50)}<span>มีกำหนด</span>${F(last?fmt(last.d):"-",12)}<span>วัน</span></div>`;
-    }
-    body+=addr;
+    body=`<div class="ln ind"><span>ข้าพเจ้า</span>${F(p.name,"","grow")}<span>ตำแหน่ง</span>${F(posFull,"","grow")}</div>`;
+    if(x.t==="vac") body+=`<div class="ln"><span>งาน</span>${F(ngan,37)}<span>ฝ่าย</span>${F(fai,45)}<span>กอง/สำนัก</span>${F(p.div,"","grow")}</div>
+       <div class="ln"><span>มีวันลาพักผ่อนสะสม</span>${F(p.carry,11)}<span>วันทำการ มีสิทธิลาพักผ่อนประจำปีนี้อีก ๑๐ วันทำการ รวมเป็น</span>${F(p.carry+10,"","grow")}<span>วันทำการ</span></div>
+       <div class="ln"><span>ขอลาพักผ่อนตั้งแต่วันที่</span>${F(d1,8)}<span>เดือน</span>${F(m1,21)}<span>พ.ศ.</span>${F(y1,12)}<span>ถึงวันที่</span>${F(d2,8)}<span>เดือน</span>${F(m2,21)}<span>พ.ศ.</span>${F(y2,"","grow")}</div>
+       <div class="ln"><span>มีกำหนด</span>${F(fmt(x.d),12)}<span>วัน ในระหว่างลาจะติดต่อข้าพเจ้าได้ที่</span>${F(x.addr,"","grow l")}</div><div class="ln"><span>หมายเลขโทรศัพท์</span>${F(x.tel,53)}</div>`;
+    else body+=`<div class="ln"><span>ระดับ</span>${F(p.lvl,45)}<span>สังกัด</span>${F([p.ngan,p.fai,p.div].filter(Boolean).join(" "),"","grow l")}</div>${req}<div class="ln">${dur("ตั้งแต่วันที่")}</div>${lastLines}`;
   }
-  const applicant=`<div style="margin:2mm 0 0 70mm">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>`;
   // stats table
   let stats;
-  if(x.t==="vac") stats=`<table class="s"><tr><th>ลามาแล้ว<br>(วันทำการ)</th><th>ลาครั้งนี้<br>(วันทำการ)</th><th>รวมเป็น<br>(วันทำการ)</th></tr><tr><td class="v">${fmt(u)}</td><td class="v">${fmt(x.d)}</td><td class="v">${fmt(u+x.d)}</td></tr></table>`;
+  if(x.t==="vac") stats=`<table class="s vac"><tr><th>ลามาแล้ว<br>(วันทำการ)</th><th>ลาครั้งนี้<br>(วันทำการ)</th><th>รวมเป็น<br>(วันทำการ)</th></tr><tr><td class="v">${fmt(u)}</td><td class="v">${fmt(x.d)}</td><td class="v">${fmt(u+x.d)}</td></tr></table>`;
   else {const r=k=>{const uu=used(p.id,k,x.no,fyOf(x.from)),th=k===x.t?x.d:"";return `<tr><td style="text-align:left">${{sick:"ป่วย",biz:"กิจส่วนตัว",mat:"คลอดบุตร"}[k]}</td><td class="v">${fmt(uu)||"-"}</td><td class="v">${th===""?"-":fmt(th)}</td><td class="v">${th===""?fmt(uu)||"-":fmt(uu+th)}</td></tr>`};
     stats=`<table class="s"><tr><th>ประเภทลา</th><th>ลามาแล้ว<br>(วันทำการ)</th><th>ลาครั้งนี้<br>(วันทำการ)</th><th>รวมเป็น<br>(วันทำการ)</th></tr>${r("sick")}${r("biz")}${r("mat")}</table>`;}
-  // ผู้ลายื่นเอง หรือเป็นใบลาของผู้ตรวจสอบเอง → เว้นชื่อผู้ตรวจสอบไว้ให้ผู้ตรวจสอบคนอื่นลงนาม
+  const statsH=`<div class="h">สถิติการลาในปีงบประมาณนี้</div>${stats}`;
   // ช่องผู้ตรวจสอบ: ตรวจในระบบแล้ว → ลงนามอิเล็กทรอนิกส์ (เฉพาะป่วย/พักผ่อน/กิจ ตามข้อ 11) + กรอบรหัสตรวจสอบ + QR
   const chkBy=x.checkedBy?{name:x.checkedBy}:null;
-  let checker;
+  let checker, vbox="";
   if(chkBy){
     const es=ESIGN_TYPES.includes(x.t)&&!(x.t==="biz"&&/เลี้ยงดูบุตร/.test(x.reason||""));
     const pos=x.checkedPos||"";
     const row=(lb,v,sx="",cls="")=>`<span class="lb">${lb}</span><span class="fx ${cls}">${v}</span><span class="sx">${sx}</span>`;
     const dt=pd(x.checkedAt.slice(0,10));
     const sg=es&&SIGS&&SIGS[chkBy.name]; // ลายเซ็นที่บันทึกไว้ (หน้า "ลายเซ็นผู้ตรวจสอบ") → ใช้แทนชื่อตัวเอียง
-    checker=`<div style="margin-top:${sg?8:3}mm"><div class="sig">${row("(ลงชื่อ)",es?(sg?`<img class="sigimg" src="${sg}" alt="ลายมือชื่อ ${esc(chkBy.name)}">`:chkBy.name.replace(PREFIX,"")):"","ผู้ตรวจสอบ",es?(sg?"esig hasimg":"esig"):"")}${es?`<span></span><span class="esn">(ลงนามอิเล็กทรอนิกส์)</span><span></span>`:""}${row("(",chkBy.name,")")}${row("(ตำแหน่ง)",pos)}${row("วันที่",es?`${dt.getDate()} ${MS[dt.getMonth()]} ${be(dt)}`:"")}</div>
-      <div class="vbox"><div class="qr">${qrSvg(`ตรวจสอบใบลา ${x.no}|รหัส ${x.vcode}|${chkBy.name}|${x.checkedAt}`)}</div><div>ตรวจสอบโดย งานการเจ้าหน้าที่ สำนักปลัดเทศบาล<br>เมื่อ ${fmtTime(x.checkedAt)}<br>เลขที่ใบลา ${x.no}<br>รหัสตรวจสอบ <b style="white-space:nowrap">${x.vcode}</b></div></div></div>`;
+    checker=`<div style="margin-top:${sg?3:0}mm"><div class="sig"><span class="sgap"></span>${row("(ลงชื่อ)",es?(sg?`<img class="sigimg" src="${sg}" alt="ลายมือชื่อ ${esc(chkBy.name)}">`:chkBy.name.replace(PREFIX,"")):"","ผู้ตรวจสอบ",es?(sg?"esig hasimg":"esig"):"")}${es?`<span></span><span class="esn">(ลงนามอิเล็กทรอนิกส์)</span><span></span>`:""}${row("(",chkBy.name,")")}${row("(ตำแหน่ง)",pos)}${row("วันที่",es?`${dt.getDate()} ${MS[dt.getMonth()]} ${be(dt)}`:"")}</div></div>`;
+    vbox=`<div class="vbox"><div class="qr">${qrSvg(`ตรวจสอบใบลา ${x.no}|รหัส ${x.vcode}|${chkBy.name}|${x.checkedAt}`)}</div><div>ตรวจสอบโดย งานการเจ้าหน้าที่ สำนักปลัดเทศบาล<br>เมื่อ ${fmtTime(x.checkedAt)} · เลขที่ใบลา ${x.no}<br>รหัสตรวจสอบ <b style="white-space:nowrap">${x.vcode}</b></div></div>`;
   } else {
-    checker=`<div style="margin-top:3mm">${sigBlock("","",true,"ผู้ตรวจสอบ")}</div>`;
+    checker=sigBlock("","",true,"ผู้ตรวจสอบ");
   }
-  const cmtLines=`<div class="cmt"></div><div class="cmt"></div>`;
-  const midSigs=(arr)=>arr.map(s=>`${arr.length>1?'<div class="cmt"></div>':cmtLines}${sigBlock(s.p,s.r)}`).join("");
-  const order=`<div class="u" style="margin-top:3mm">${emp?"คำสั่งนายกเทศมนตรีเมืองอุทัยธานี":"คำสั่ง"}</div><div style="margin:1mm 0 0 10mm">${B(false)} อนุญาต &nbsp;&nbsp; ${B(false)} ไม่อนุญาต</div>${cmtLines}${sigBlock(fin.p,fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r)}`;
-  let bottom;
+  const cmt=`<div class="cmt"></div>`;
+  // ผู้บังคับบัญชาหลายคน → เว้นความเห็นคนละ 1 บรรทัด · คนเดียว → 2 บรรทัด · ไม่มีในสาย → เว้นช่องไว้ลงนาม
+  const apprs=arr=>arr.length?arr.map(s=>(arr.length>1?cmt:cmt+cmt)+sigBlock(s.p,s.r)).join(""):cmt+cmt+sigBlock("","");
+  const order=(t,n)=>`<div class="u" style="margin-top:1mm">${t}</div><div class="ln" style="padding-left:8mm">${B(false)}<span>อนุญาต</span><span style="width:8mm"></span>${B(false)}<span>ไม่อนุญาต</span></div>${cmt.repeat(n)}${sigBlock(fin.p,finPos)}`;
+  let lower;
   if(emp){
     const lv1=mids.filter(s=>s.lv==="fai"||s.lv==="div"), lv2=mids.filter(s=>s.lv==="palad");
-    bottom=`<div class="cols"><div><div class="u">ความเห็นผู้บังคับบัญชา (ผ.อ./หัวหน้าสำนัก)</div>${midSigs(lv1)}</div><div><div class="u">ความเห็นผู้บังคับบัญชาเหนือขึ้นไปอีกระดับ</div><div style="font-weight:700">(ปลัดเทศบาลเมืองอุทัยธานี)</div>${midSigs(lv2)}</div></div>
-     <div class="cols"><div><div class="c" style="font-weight:700;margin-top:2mm">สถิติการลาในปีงบประมาณนี้</div>${stats}${checker}</div><div>${order}</div></div>`;
+    const h1=`<div class="u">ความเห็นผู้บังคับบัญชา (ผ.อ./หัวหน้าสำนัก)</div>`, h2=`<div class="u">ความเห็นผู้บังคับบัญชาเหนือขึ้นไปอีกระดับ</div><div style="font-weight:700">(ปลัดเทศบาลเมืองอุทัยธานี)</div>`;
+    const ordT="คำสั่งนายกเทศมนตรีเมืองอุทัยธานี";
+    if(x.t==="vac") lower=`<div class="appl">${sigBlock(p.name,p.pos,false,"","ขอแสดงความนับถือ")}</div>
+      <div class="cols"><div>${h1}${apprs(lv1)}</div><div>${h2}${apprs(lv2)}</div></div>
+      <div class="cols"><div>${statsH}${checker}</div><div>${order(ordT,1)}${vbox}</div></div>`;
+    else lower=`<div class="cols"><div>${statsH}${checker}${vbox}<div style="margin-top:1mm">${h2}</div>${apprs(lv2)}</div>
+      <div>${sigBlock(p.name,p.pos,false,"","ขอแสดงความนับถือ")}<div style="margin-top:1mm">${h1}</div>${apprs(lv1)}${order(ordT,1)}</div></div>`;
   } else {
-    bottom=`<div class="cols"><div><div class="u">สถิติการลาในปีงบประมาณนี้</div>${stats}${checker}</div><div><div class="u">ความเห็นผู้บังคับบัญชา</div>${midSigs(mids)||cmtLines}${order}</div></div>`;
+    // ช่องความเห็นคอลัมน์ขวารับได้ 2 คน · คนที่ 3 ขึ้นไปต่อที่คอลัมน์ซ้ายใต้ผู้ตรวจสอบ
+    const r2=mids.slice(0,2), more=mids.slice(2);
+    const moreH=more.length?`<div class="u" style="margin-top:1mm">ความเห็นผู้บังคับบัญชา (ต่อ)</div>${apprs(more)}`:"";
+    const opin=`<div class="u" style="margin-top:1mm">ความเห็นผู้บังคับบัญชา</div>${r2.length?apprs(r2):cmt+cmt}`;
+    if(x.t==="vac") lower=`<div class="appl">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>
+      <div class="cols"><div>${statsH}${checker}${vbox}${moreH}</div><div>${opin}${order("คำสั่ง",2)}</div></div>`;
+    else lower=`<div class="cols"><div>${statsH}${checker}${vbox}${moreH}</div><div>${sigBlock(p.name,"",false,"","ขอแสดงความนับถือ",false)}${opin}${order("คำสั่ง",2)}</div></div>`;
   }
   const title={vac:"ใบลาพักผ่อน",sick:"แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว",biz:"แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว",mat:"แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว",ord:"แบบใบลาอุปสมบท"}[x.t];
-  $("#sheet").innerHTML=`<h4>${title}</h4><div class="c">(${emp?"พนักงานจ้าง":"พนักงานเทศบาล ลูกจ้างประจำ"})</div>${head}${body}${applicant}${bottom}`;
+  $("#sheet").innerHTML=`<h4>${title}</h4><div class="c">(${emp?"พนักงานจ้าง":"พนักงานเทศบาล ลูกจ้างประจำ"})</div>${head}${body}<div class="lower">${lower}</div>`;
   fitSheet();
   // ล็อกการพิมพ์จนกว่าผู้ตรวจสอบจะตรวจในระบบ (ผู้ลา) · เจ้าหน้าที่พิมพ์ได้แต่เห็นคำเตือน
   const ok=canPrint(x), lockUser=ROLE==="user"&&!ok;
@@ -1648,27 +1668,13 @@ function renderPrint(){
   if($("#plChk")) $("#plChk").onclick=()=>checkLeave(x.no);
   if($("#plRet")) $("#plRet").onclick=()=>returnLeave(x.no);
 }
-// ลดขนาดตัวอักษรอัตโนมัติถ้าล้นหน้า A4
+// แบบพิมพ์ตายตัว 16pt: ข้อความยาวเกินช่อง → ย่อเฉพาะช่องนั้น · ผู้บังคับบัญชามากจนล้นแผ่น → ย่อเฉพาะส่วนลงนามด้านล่าง
 function fitSheet(){
-  // เผื่อ 4 มม. กันการเรนเดอร์ตอนพิมพ์ต่างจากบนจอเล็กน้อย
-  const sh=$("#sheet"),A4=(297-4)*96/25.4;sh.style.fontSize="16pt";let fs=16;
-  ["zoom","width","padding","minHeight"].forEach(k=>sh.style[k]="");
-  sh.style.minHeight="0"; // วัดความสูงจริงของเนื้อหา (ไม่ใช่ความสูงขั้นต่ำของแผ่น)
-  const over=()=>sh.scrollHeight>A4+1||[...sh.querySelectorAll(".ln,.sig")].some(e=>e.scrollWidth>e.clientWidth+1);
-  while(over()&&fs>14){fs-=.5;sh.style.fontSize=fs+"pt"}
-  // ยังเกิน A4 (เช่น ใบลาพนักงานจ้างที่มีผู้บังคับบัญชาหลายชั้น): ย่อทั้งแผ่นเท่ากันหมดด้วย zoom
-  // แล้วขยายความกว้าง/ขอบกลับ ให้ออกมากว้าง 210 มม. ขอบเท่าเดิม — ได้ A4 หน้าเดียวเหมือนกันทุกเครื่อง
-  let z=1;
-  if(sh.scrollHeight>A4+1){
-    z=Math.floor(A4/sh.scrollHeight*100)/100;
-    sh.style.zoom=z;sh.style.width=`calc(210mm / ${z})`;
-    sh.style.padding=`calc(14mm / ${z}) calc(18mm / ${z}) calc(12mm / ${z}) calc(22mm / ${z})`;
-    while(sh.scrollHeight*z>A4+1&&z>.6){z-=.01;sh.style.zoom=z;sh.style.width=`calc(210mm / ${z})`;
-      sh.style.padding=`calc(14mm / ${z}) calc(18mm / ${z}) calc(12mm / ${z}) calc(22mm / ${z})`}
-  }
-  sh.style.minHeight=z<1?`calc(297mm / ${z})`:"";
-  const eff=Math.round(fs*z*10)/10;
-  $("#fitNote").textContent=z<1?`ย่อทั้งแผ่น (เทียบเท่าตัวอักษร ${eff}pt) เพื่อให้พอดี A4 หน้าเดียว`:fs<16?`ย่อตัวอักษรเหลือ ${fs}pt เพื่อให้พอดี A4 หน้าเดียว`:"ขนาดตัวอักษร 16pt พอดี A4 หน้าเดียว";
+  const sh=$("#sheet");if(!sh)return;
+  sh.querySelectorAll(".f,.sig>.fx:not(.hasimg)").forEach(f=>{f.style.fontSize="";let s=16;while(f.scrollWidth>f.clientWidth+1&&s>10){s-=.5;f.style.fontSize=s+"pt"}});
+  const lo=sh.querySelector(".lower");let s=16;
+  if(lo){lo.style.fontSize="";while(sh.scrollHeight>sh.clientHeight+1&&s>11){s-=.5;lo.style.fontSize=s+"pt"}}
+  $("#fitNote").textContent=s<16?`ส่วนลงนามผู้บังคับบัญชาย่อเหลือ ${s}pt เพื่อให้พอดี A4 หน้าเดียว · เนื้อความ 16pt`:"ตัวอักษร 16pt · A4 หน้าเดียว";
 }
 /* แบบใบขอยกเลิกวันลา (ตามแบบท้ายประกาศ / แบบที่เทศบาลใช้) */
 function cancelSheet(c){
@@ -1680,27 +1686,80 @@ function cancelSheet(c){
   const tn=TYPES[o.t].n;
   const cmt=`<div class="cmt"></div><div class="cmt"></div>`;
   return `<h4>แบบใบขอยกเลิกวันลา</h4>
-   <div class="r"><div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",62)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,30)}<span>พ.ศ.</span>${F(yn,18)}</div></div>
-   <div class="ln"><span>เรื่อง</span>${F("ขอยกเลิกวันลา",70,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,70,"l")}</div>
-   <div class="ln ind"><span>ตามที่ข้าพเจ้า</span>${F(p.name,"","grow")}<span>ตำแหน่ง</span>${F(posFull,60)}</div>
-   <div class="ln"><span>ระดับ</span>${F(p.lvl||"-",40)}<span>สังกัด</span>${F([p.ngan,p.fai,p.div].filter(Boolean).join(" "),"","grow l")}</div>
-   <div class="ln"><span>ได้รับอนุญาตให้ลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(a1,9)}<span>เดือน</span>${F(b1,24)}<span>พ.ศ.</span>${F(c1,13)}</div>
-   <div class="ln"><span>ถึงวันที่</span>${F(a2,9)}<span>เดือน</span>${F(b2,24)}<span>พ.ศ.</span>${F(c2,13)}<span>รวม</span>${F(fmt(c.origD),12)}<span>วัน นั้น</span></div>
+   <div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
+   <div class="ln"><span>เรื่อง</span>${F("ขอยกเลิกวันลา",71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l")}</div>
+   <div class="ln ind"><span>ตามที่ข้าพเจ้า</span>${F(p.name,"","grow")}<span>ตำแหน่ง</span>${F(posFull,"","grow")}</div>
+   <div class="ln"><span>ระดับ</span>${F(p.lvl,40)}<span>สังกัด</span>${F([p.ngan,p.fai,p.div].filter(Boolean).join(" "),"","grow l")}</div>
+   <div class="ln"><span>ได้รับอนุญาตให้ลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(a1,9)}<span>เดือน</span>${F(b1,24)}<span>พ.ศ.</span>${F(c1,"","grow")}</div>
+   <div class="ln"><span>ถึงวันที่</span>${F(a2,9)}<span>เดือน</span>${F(b2,24)}<span>พ.ศ.</span>${F(c2,14)}<span>รวม</span>${F(fmt(c.origD),"","grow")}<span>วัน นั้น</span></div>
    <div class="ln ind"><span>เนื่องจาก (ระบุเหตุผล)</span>${F(c.reason,"","grow l")}</div>
-   <div class="ln"><span>จึงขอยกเลิกวันลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(e1,9)}<span>เดือน</span>${F(f1,24)}<span>พ.ศ.</span>${F(g1,13)}</div>
-   <div class="ln"><span>ถึงวันที่</span>${F(e2,9)}<span>เดือน</span>${F(f2,24)}<span>พ.ศ.</span>${F(g2,13)}<span>จำนวน</span>${F(fmt(c.d),12)}<span>วัน</span></div>
+   <div class="ln"><span>จึงขอยกเลิกวันลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(e1,9)}<span>เดือน</span>${F(f1,24)}<span>พ.ศ.</span>${F(g1,"","grow")}</div>
+   <div class="ln"><span>ถึงวันที่</span>${F(e2,9)}<span>เดือน</span>${F(f2,24)}<span>พ.ศ.</span>${F(g2,14)}<span>จำนวน</span>${F(fmt(c.d),"","grow")}<span>วัน</span></div>
    ${c.kind==="convert"?`<div class="ln ind"><span>(วันที่หยุดราชการไปแล้วก่อนวันที่ขอยกเลิก ขอนับเป็นวันลากิจส่วนตัว)</span></div>`:""}
-   <div style="margin:3mm 0 0 70mm">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>
-   <div class="u" style="margin-top:4mm">ความเห็นผู้บังคับบัญชา</div>
-   ${mids.length?mids.map(s=>`<div class="cmt"></div><div style="margin-left:70mm">${sigBlock(s.p,s.r)}</div>`).join(""):`${cmt}`}
-   <div class="u" style="margin-top:3mm">คำสั่ง</div><div style="margin:1mm 0 0 20mm">${B(false)} อนุญาต &nbsp;&nbsp; ${B(false)} ไม่อนุญาต</div>${cmt}
-   <div style="margin-left:70mm">${sigBlock(fin.p,finPos)}</div>
-   <div style="text-align:right;font-size:.7em;margin-top:3mm;color:#444">อ้างอิงใบลา ${o.no} · เลขที่คำขอ ${c.no}</div>`;
+   <div class="appl">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>
+   <div class="lower"><div class="u" style="margin-top:2mm">ความเห็นผู้บังคับบัญชา</div>
+   <div class="cols" style="margin-top:0">${(mids.length?mids:[{p:"",r:""}]).map(s=>`<div><div class="cmt"></div>${sigBlock(s.p,s.r)}</div>`).join("")}</div>
+   <div class="cols"><div><div class="u" style="margin-top:2mm">คำสั่ง</div><div class="ln" style="padding-left:8mm">${B(false)}<span>อนุญาต</span><span style="width:8mm"></span>${B(false)}<span>ไม่อนุญาต</span></div>${cmt}</div><div>${sigBlock(fin.p,finPos)}</div></div>
+   <div style="text-align:right;font-size:.7em;margin-top:3mm;color:#444">อ้างอิงใบลา ${o.no} · เลขที่คำขอ ${c.no}</div></div>`;
 }
 $("#pSel").onchange=e=>{printNo=e.target.value;renderPrint()};
-// รอบแรก: ใช้หน้าต่างพิมพ์ของเบราว์เซอร์ → เลือกเครื่องพิมพ์ "Save as PDF" / "Microsoft Print to PDF"
-// (รอบถัดไป: สร้าง PDF ฝั่งเซิร์ฟเวอร์และเก็บสำเนาใบลาที่อนุญาตแล้วไป OneDrive)
-$("#btnPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(doPrint,600)};
+/* สร้างไฟล์ PDF ในเบราว์เซอร์ (ไม่ผ่านหน้าต่างพิมพ์) → ได้ไฟล์ A4 หน้าเดียวหน้าตาเดียวกันทุกเครื่อง/ทุกเบราว์เซอร์
+   วาดแผ่นใบลาเป็นภาพ 300 dpi (SVG foreignObject + ฟอนต์ฝังในตัว) แล้วห่อเป็น PDF เอง — โหลดเฉพาะตอนกดปุ่ม ไม่ทำให้แอปช้า */
+function pdfFontCss(){
+  if(!pdfFontCss.p) pdfFontCss.p=fetch("https:\/\/uthaicity.github.io/leave/thsarabun.css").then(r=>r.ok?r.text():Promise.reject(r.status)).catch(e=>{pdfFontCss.p=null;throw e});
+  return pdfFontCss.p;
+}
+async function sheetJpeg(sh,W){
+  const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n")+"\n"+await pdfFontCss()+
+    "\n.sheet.pdfmode{margin:0!important;box-shadow:none!important}.pdfmode .f,.pdfmode .sig>.fx,.pdfmode .box.x:after,.pdfmode table.s td.v{color:#000!important}";
+  const cl=sh.cloneNode(true);cl.classList.add("pdfmode");cl.removeAttribute("id");
+  const w=sh.offsetWidth,h=sh.offsetHeight,H=Math.round(W*h/w);
+  const ns="http:\/\/www.w3.org/";
+  const svg=`<svg xmlns="${ns}2000/svg" width="${W}" height="${H}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="${ns}1999/xhtml" style="width:${w}px;height:${h}px"><style><![CDATA[${css.replace(/\]\]>/g,"")}]]></style>${new XMLSerializer().serializeToString(cl)}</div></foreignObject></svg>`;
+  const img=new Image();img.decoding="sync";
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});
+  await new Promise(r=>setTimeout(r,60)); // Safari: ให้ฟอนต์ในภาพพร้อมก่อนวาด
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);
+  const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.9));
+  if(!blob)throw new Error("canvas");
+  return {jpg:new Uint8Array(await blob.arrayBuffer()),W,H};
+}
+// PDF 1 หน้า A4 ที่มีภาพ JPEG เต็มหน้า (เขียนโครงสร้าง PDF เอง ไม่ต้องโหลดไลบรารี)
+function jpegPdf({jpg,W,H},title){
+  const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};
+  const hex=s=>"FEFF"+Array.from({length:s.length},(_,i)=>s.charCodeAt(i).toString(16).padStart(4,"0")).join("").toUpperCase(); // UTF-16BE
+  const pw=595.28,ph=841.89,cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  const obj=(n,body)=>{offs[n]=len;put(`${n} 0 obj\n`);body();put("\nendobj\n")};
+  put("%PDF-1.4\n");
+  obj(1,()=>put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{put(`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);put(jpg);put("\nendstream")});
+  obj(5,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+  obj(6,()=>put(`<< /Title <${hex(title||"ใบลา")}> /Producer (Leave app) >>`));
+  const x=len;put(`xref\n0 7\n0000000000 65535 f \n${offs.slice(1).map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+async function savePdf(){
+  const sh=$("#sheet");if(!sh||!sh.querySelector("h4"))return;
+  busy(true);let blob;
+  try{
+    await Promise.race([Promise.all([loadPrintFont(),loadSigs()]),new Promise(r=>setTimeout(r,6000))]);
+    await Promise.all([...sh.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+    blob=jpegPdf(await sheetJpeg(sh,2480),printTitle());
+  }catch(e){
+    busy(false);console.warn("pdf",e);
+    toast("เครื่องนี้สร้าง PDF เองไม่ได้ — เปิดหน้าต่างพิมพ์แทน ให้เลือก “Save as PDF”");setTimeout(doPrint,900);return;
+  }
+  busy(false);
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=(printTitle()||"ใบลา")+".pdf";document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},60000);
+  toast("บันทึกไฟล์ PDF แล้ว — เปิดไฟล์แล้วสั่งพิมพ์ได้เลย (ขนาดจริง/100%) ทุกเครื่องได้หน้าตาเดียวกัน");
+}
+$("#btnPdf").onclick=savePdf;
 
 /* ================= รายงานการลาตามช่วงวันที่ =================
    นับวันลาเฉพาะส่วนที่อยู่ในช่วงวันที่เลือก (ใบลาคาบเกี่ยวช่วง → นับเฉพาะวันในช่วง)
