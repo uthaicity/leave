@@ -280,7 +280,7 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .sheet .appl{margin-left:66mm;width:88mm}
 /* ลายมือชื่อ: ชื่อในวงเล็บและตำแหน่งอยู่คอลัมน์เดียวกัน จัดกึ่งกลางตรงกัน · เหนือบรรทัด (ลงชื่อ) เว้นว่าง 12pt ไว้ลงลายมือชื่อ */
 .sig{display:grid;grid-template-columns:auto 1fr auto;column-gap:3px;align-items:end;grid-auto-rows:auto}
-.sig>.sgap{grid-column:1/-1;height:.75em}
+.sig>.sgap{grid-column:1/-1;height:var(--sg,.75em)}
 .sig>.lb{text-align:right;white-space:nowrap;line-height:1.2em}
 .sig>.fx{text-align:center;height:1.2em;line-height:1.2em;color:#0b2a8a;white-space:nowrap;overflow:hidden;
   background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
@@ -1673,7 +1673,15 @@ function fitSheet(){
   const sh=$("#sheet");if(!sh)return;
   sh.querySelectorAll(".f,.sig>.fx:not(.hasimg)").forEach(f=>{f.style.fontSize="";let s=16;while(f.scrollWidth>f.clientWidth+1&&s>10){s-=.5;f.style.fontSize=s+"pt"}});
   const lo=sh.querySelector(".lower");let s=16;
-  if(lo){lo.style.fontSize="";while(sh.scrollHeight>sh.clientHeight+1&&s>11){s-=.5;lo.style.fontSize=s+"pt"}}
+  // ส่วนที่เลื่อนลงได้: ใบลาพักผ่อน = ถัดจากลายมือชื่อผู้ลา · แบบอื่น = ทั้งส่วนล่าง
+  const mv=lo&&(lo.firstElementChild&&lo.firstElementChild.classList.contains("appl")?lo.firstElementChild.nextElementSibling:lo);
+  if(lo){lo.style.fontSize="";lo.style.removeProperty("--sg");if(mv)mv.style.marginTop="";while(sh.scrollHeight>sh.clientHeight+1&&s>11){s-=.5;lo.style.fontSize=s+"pt"}}
+  // ผู้บังคับบัญชาน้อย (เช่น ใบลาของปลัด) เหลือที่ว่างท้ายแผ่น → เพิ่มที่ลงลายมือชื่อเล็กน้อย แล้วเลื่อนส่วนสถิติ/ลงนามลงมาชิดท้ายแผ่น
+  if(lo&&mv&&s===16){
+    const free=()=>{const b=sh.getBoundingClientRect().bottom-parseFloat(getComputedStyle(sh).paddingBottom);return b-Math.max(...[...lo.querySelectorAll("*")].map(e=>e.getBoundingClientRect().bottom))};
+    let k=0;while(k<8){lo.style.setProperty("--sg",(4.2+(k+1)*.7)+"mm");if(free()<4){lo.style.setProperty("--sg",(4.2+k*.7)+"mm");break}k++}
+    const f=free()-4;if(f>0)mv.style.marginTop=`calc(${getComputedStyle(mv).marginTop} + ${f}px)`;
+  }
   $("#fitNote").textContent=s<16?`ส่วนลงนามผู้บังคับบัญชาย่อเหลือ ${s}pt เพื่อให้พอดี A4 หน้าเดียว · เนื้อความ 16pt`:"ตัวอักษร 16pt · A4 หน้าเดียว";
 }
 /* แบบใบขอยกเลิกวันลา (ตามแบบท้ายประกาศ / แบบที่เทศบาลใช้) */
