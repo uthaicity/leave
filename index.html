@@ -331,7 +331,9 @@ body.signmode>*:not(#signPage):not(.toast){display:none!important}
 body.signmode #signPage{display:block!important;max-width:900px;margin:0 auto;padding:18px 16px 40px}
 #signPage .sp-hd{font-size:14px;color:var(--muted);margin-bottom:6px}
 #signPage h1{font:800 24px var(--serif);color:var(--green-900);margin:0 0 4px}
-.sp-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}.sp-btns .btn{min-height:48px;font-size:17px;padding:0 22px}
+.sp-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+dialog .ft.pad-top{border-top:0;border-bottom:1px solid var(--rule);padding-top:10px;padding-bottom:10px}
+#padErr:not(:empty){margin:0 0 8px}.sp-btns .btn{min-height:48px;font-size:17px;padding:0 22px}
 .pad{position:relative;border:2px dashed var(--rule-2);border-radius:14px;background:#fff;height:220px;touch-action:none;user-select:none;-webkit-user-select:none}
 .pad.big{height:min(52vh,380px);margin-top:12px}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;border-radius:12px}
@@ -549,11 +551,12 @@ table.t td{border-bottom:1px solid var(--sunk)}
   <div class="sp-hd"><b>ระบบควบคุมวันลา</b> · เทศบาลเมืองอุทัยธานี</div>
   <h1 id="spTitle">บันทึกลายเซ็นผู้ตรวจสอบ</h1>
   <div id="spWho" class="note">กำลังตรวจลิงก์…</div>
+  <div id="spMsg" class="lg-err" style="margin-top:8px"></div>
   <div id="spBody" style="display:none">
-    <div class="pad big"><canvas id="spCv"></canvas><span class="padx">✕</span><span class="padhint">เซ็นชื่อในกรอบนี้ด้วยนิ้วหรือ Apple Pencil</span></div>
+    <!-- ปุ่มอยู่เหนือกรอบ — มือที่เซ็น (ถนัดขวา/ซ้าย) ไม่ไปโดนปุ่ม -->
     <div class="sp-btns"><button class="btn ghost" id="spClear">ล้าง / เซ็นใหม่</button><button class="btn pri" id="spSave">บันทึกลายเซ็น</button></div>
+    <div class="pad big"><canvas id="spCv"></canvas><span class="padx">✕</span><span class="padhint">เซ็นชื่อในกรอบนี้ด้วยนิ้วหรือ Apple Pencil</span></div>
   </div>
-  <div id="spMsg" class="lg-err" style="margin-top:12px"></div>
 </section>
 
 <section id="login" aria-label="เข้าสู่ระบบ">
@@ -863,8 +866,9 @@ table.t td{border-bottom:1px solid var(--sunk)}
 
 <dialog id="padDlg" class="wide">
   <div class="hd" id="padTitle">เซ็นชื่อ</div>
-  <div class="bd"><div class="pad"><canvas id="padCv"></canvas><span class="padx">✕</span><span class="padhint">เซ็นชื่อในกรอบนี้ด้วยนิ้วหรือปากกา</span></div><div class="lg-err" id="padErr"></div></div>
-  <div class="ft"><button class="btn ghost" id="padCancel">ยกเลิก</button><button class="btn ghost" id="padClear">ล้าง / เซ็นใหม่</button><button class="btn pri" id="padOk">ใช้ลายเซ็นนี้</button></div>
+  <!-- ปุ่มอยู่เหนือกรอบเซ็น ไม่ให้มือที่เซ็นไปโดน -->
+  <div class="ft pad-top"><button class="btn ghost" id="padCancel">ยกเลิก</button><button class="btn ghost" id="padClear">ล้าง / เซ็นใหม่</button><button class="btn pri" id="padOk">ใช้ลายเซ็นนี้</button></div>
+  <div class="bd"><div class="lg-err" id="padErr"></div><div class="pad"><canvas id="padCv"></canvas><span class="padx">✕</span><span class="padhint">เซ็นชื่อในกรอบนี้ด้วยนิ้วหรือปากกา</span></div></div>
 </dialog>
 
 <dialog id="qrDlg">
