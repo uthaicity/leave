@@ -280,7 +280,7 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .sheet .appl{margin-left:66mm;width:88mm}
 /* ลายมือชื่อ: ชื่อในวงเล็บและตำแหน่งอยู่คอลัมน์เดียวกัน จัดกึ่งกลางตรงกัน · เหนือบรรทัด (ลงชื่อ) เว้นว่าง 12pt ไว้ลงลายมือชื่อ */
 .sig{display:grid;grid-template-columns:auto 1fr auto;column-gap:3px;align-items:end;grid-auto-rows:auto}
-.sig>.sgap{grid-column:1/-1;height:var(--sg,.75em)}
+.sig>.sgap{grid-column:1/-1;height:.75em}
 .sig>.lb{text-align:right;white-space:nowrap;line-height:1.2em}
 .sig>.fx{text-align:center;height:1.2em;line-height:1.2em;color:#0b2a8a;white-space:nowrap;overflow:hidden;
   background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
@@ -1632,27 +1632,26 @@ function renderPrint(){
     checker=sigBlock("","",true,"ผู้ตรวจสอบ");
   }
   const cmt=`<div class="cmt"></div>`;
-  // ผู้บังคับบัญชาหลายคน → เว้นความเห็นคนละ 1 บรรทัด · คนเดียว → 2 บรรทัด · ไม่มีในสาย → เว้นช่องไว้ลงนาม
-  const apprs=arr=>arr.length?arr.map(s=>(arr.length>1?cmt:cmt+cmt)+sigBlock(s.p,s.r)).join(""):cmt+cmt+sigBlock("","");
+  // ช่องผู้บังคับบัญชาตายตัวทุกใบ: หัวหน้าฝ่าย · ผอ.กอง/หัวหน้าสำนัก · ปลัดเทศบาล
+  // ระดับที่ไม่มีในสาย (เช่น ผู้ลาเป็นหัวหน้าฝ่าย/ผอ./ปลัดเอง) หรือเป็นผู้มีอำนาจสั่งอยู่แล้ว → เว้นช่องว่างไว้ ไม่ใส่ชื่อ
+  const slot=lv=>{const s=mids.find(m=>m.lv===lv);return cmt+(s?sigBlock(s.p,s.r):sigBlock("",""))};
   const order=(t,n)=>`<div class="u" style="margin-top:1mm">${t}</div><div class="ln" style="padding-left:8mm">${B(false)}<span>อนุญาต</span><span style="width:8mm"></span>${B(false)}<span>ไม่อนุญาต</span></div>${cmt.repeat(n)}${sigBlock(fin.p,finPos)}`;
   let lower;
   if(emp){
-    const lv1=mids.filter(s=>s.lv==="fai"||s.lv==="div"), lv2=mids.filter(s=>s.lv==="palad");
     const h1=`<div class="u">ความเห็นผู้บังคับบัญชา (ผ.อ./หัวหน้าสำนัก)</div>`, h2=`<div class="u">ความเห็นผู้บังคับบัญชาเหนือขึ้นไปอีกระดับ</div><div style="font-weight:700">(ปลัดเทศบาลเมืองอุทัยธานี)</div>`;
     const ordT="คำสั่งนายกเทศมนตรีเมืองอุทัยธานี";
     if(x.t==="vac") lower=`<div class="appl">${sigBlock(p.name,p.pos,false,"","ขอแสดงความนับถือ")}</div>
-      <div class="cols"><div>${h1}${apprs(lv1)}</div><div>${h2}${apprs(lv2)}</div></div>
-      <div class="cols"><div>${statsH}${checker}</div><div>${order(ordT,1)}${vbox}</div></div>`;
-    else lower=`<div class="cols"><div>${statsH}${checker}${vbox}<div style="margin-top:1mm">${h2}</div>${apprs(lv2)}</div>
-      <div>${sigBlock(p.name,p.pos,false,"","ขอแสดงความนับถือ")}<div style="margin-top:1mm">${h1}</div>${apprs(lv1)}${order(ordT,1)}</div></div>`;
+      <div class="cols"><div>${h1}${slot("fai")}${slot("div")}</div><div>${h2}${slot("palad")}</div></div>
+      <div class="cols"><div><div class="stblk">${statsH}${checker}</div></div><div>${order(ordT,1)}${vbox}</div></div>`;
+    else lower=`<div class="cols"><div><div class="stblk">${statsH}${checker}${vbox}</div><div style="margin-top:1mm">${h2}</div>${slot("palad")}</div>
+      <div>${sigBlock(p.name,p.pos,false,"","ขอแสดงความนับถือ")}<div style="margin-top:1mm">${h1}</div>${slot("fai")}${slot("div")}${order(ordT,1)}</div></div>`;
   } else {
-    // ช่องความเห็นคอลัมน์ขวารับได้ 2 คน · คนที่ 3 ขึ้นไปต่อที่คอลัมน์ซ้ายใต้ผู้ตรวจสอบ
-    const r2=mids.slice(0,2), more=mids.slice(2);
-    const moreH=more.length?`<div class="u" style="margin-top:1mm">ความเห็นผู้บังคับบัญชา (ต่อ)</div>${apprs(more)}`:"";
-    const opin=`<div class="u" style="margin-top:1mm">ความเห็นผู้บังคับบัญชา</div>${r2.length?apprs(r2):cmt+cmt}`;
+    // คอลัมน์ขวา: หัวหน้าฝ่าย + ผอ.กอง/หัวหน้าสำนัก · คอลัมน์ซ้ายใต้ผู้ตรวจสอบ: ปลัดเทศบาล
+    const moreH=`<div class="u" style="margin-top:1mm">ความเห็นผู้บังคับบัญชา (ต่อ)</div>${slot("palad")}`;
+    const opin=`<div class="u" style="margin-top:1mm">ความเห็นผู้บังคับบัญชา</div>${slot("fai")}${slot("div")}`;
     if(x.t==="vac") lower=`<div class="appl">${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}</div>
-      <div class="cols"><div>${statsH}${checker}${vbox}${moreH}</div><div>${opin}${order("คำสั่ง",2)}</div></div>`;
-    else lower=`<div class="cols"><div>${statsH}${checker}${vbox}${moreH}</div><div>${sigBlock(p.name,"",false,"","ขอแสดงความนับถือ",false)}${opin}${order("คำสั่ง",2)}</div></div>`;
+      <div class="cols"><div><div class="stblk">${statsH}${checker}${vbox}</div>${moreH}</div><div>${opin}${order("คำสั่ง",1)}</div></div>`;
+    else lower=`<div class="cols"><div><div class="stblk">${statsH}${checker}${vbox}</div>${moreH}</div><div>${sigBlock(p.name,posFull,false,"","ขอแสดงความนับถือ")}${opin}${order("คำสั่ง",1)}</div></div>`;
   }
   const title={vac:"ใบลาพักผ่อน",sick:"แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว",biz:"แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว",mat:"แบบใบลาป่วย ลาคลอดบุตร ลากิจส่วนตัว",ord:"แบบใบลาอุปสมบท"}[x.t];
   $("#sheet").innerHTML=`<h4>${title}</h4><div class="c">(${emp?"พนักงานจ้าง":"พนักงานเทศบาล ลูกจ้างประจำ"})</div>${head}${body}<div class="lower">${lower}</div>`;
@@ -1673,15 +1672,7 @@ function fitSheet(){
   const sh=$("#sheet");if(!sh)return;
   sh.querySelectorAll(".f,.sig>.fx:not(.hasimg)").forEach(f=>{f.style.fontSize="";let s=16;while(f.scrollWidth>f.clientWidth+1&&s>10){s-=.5;f.style.fontSize=s+"pt"}});
   const lo=sh.querySelector(".lower");let s=16;
-  // ส่วนที่เลื่อนลงได้: ใบลาพักผ่อน = ถัดจากลายมือชื่อผู้ลา · แบบอื่น = ทั้งส่วนล่าง
-  const mv=lo&&(lo.firstElementChild&&lo.firstElementChild.classList.contains("appl")?lo.firstElementChild.nextElementSibling:lo);
-  if(lo){lo.style.fontSize="";lo.style.removeProperty("--sg");if(mv)mv.style.marginTop="";while(sh.scrollHeight>sh.clientHeight+1&&s>11){s-=.5;lo.style.fontSize=s+"pt"}}
-  // ผู้บังคับบัญชาน้อย (เช่น ใบลาของปลัด) เหลือที่ว่างท้ายแผ่น → เพิ่มที่ลงลายมือชื่อเล็กน้อย แล้วเลื่อนส่วนสถิติ/ลงนามลงมาชิดท้ายแผ่น
-  if(lo&&mv&&s===16){
-    const free=()=>{const b=sh.getBoundingClientRect().bottom-parseFloat(getComputedStyle(sh).paddingBottom);return b-Math.max(...[...lo.querySelectorAll("*")].map(e=>e.getBoundingClientRect().bottom))};
-    let k=0;while(k<8){lo.style.setProperty("--sg",(4.2+(k+1)*.7)+"mm");if(free()<4){lo.style.setProperty("--sg",(4.2+k*.7)+"mm");break}k++}
-    const f=free()-4;if(f>0)mv.style.marginTop=`calc(${getComputedStyle(mv).marginTop} + ${f}px)`;
-  }
+  if(lo){lo.style.fontSize="";while(sh.scrollHeight>sh.clientHeight+1&&s>11){s-=.5;lo.style.fontSize=s+"pt"}}
   $("#fitNote").textContent=s<16?`ส่วนลงนามผู้บังคับบัญชาย่อเหลือ ${s}pt เพื่อให้พอดี A4 หน้าเดียว · เนื้อความ 16pt`:"ตัวอักษร 16pt · A4 หน้าเดียว";
 }
 /* แบบใบขอยกเลิกวันลา (ตามแบบท้ายประกาศ / แบบที่เทศบาลใช้) */
