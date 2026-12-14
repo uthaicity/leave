@@ -297,7 +297,8 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
   .rep{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}
   #v-print .pagehead,#v-print .printbar,#v-print .printhelp{display:none!important}
   .sheetwrap{background:none;padding:0;border:0;border-radius:0;overflow:visible}
-  .sheet{box-shadow:none;margin:0;padding:14mm 18mm 12mm 22mm;width:auto;min-height:0;height:auto;break-inside:avoid;page-break-inside:avoid;page-break-after:avoid}
+  .sheet{box-shadow:none;margin:0;padding:14mm 18mm 12mm 22mm;width:auto;min-height:0!important;height:auto;page-break-after:avoid}
+  /* ไม่ใช้ break-inside:avoid — ถ้าแผ่นสูงเกินหน้า เบราว์เซอร์จะดันทั้งแผ่นไปหน้า 2 แล้วเหลือหน้า 1 ว่าง */
   .f{color:#000}.box.x:after{color:#000}.sheet table.s td.v{color:#000}
 }
 .note{font-size:13px;color:var(--muted)}
@@ -1558,11 +1559,23 @@ function renderPrint(){
 function fitSheet(){
   // เผื่อ 4 มม. กันการเรนเดอร์ตอนพิมพ์ต่างจากบนจอเล็กน้อย
   const sh=$("#sheet"),A4=(297-4)*96/25.4;sh.style.fontSize="16pt";let fs=16;
+  ["zoom","width","padding","minHeight"].forEach(k=>sh.style[k]="");
   sh.style.minHeight="0"; // วัดความสูงจริงของเนื้อหา (ไม่ใช่ความสูงขั้นต่ำของแผ่น)
   const over=()=>sh.scrollHeight>A4+1||[...sh.querySelectorAll(".ln,.sig")].some(e=>e.scrollWidth>e.clientWidth+1);
-  while(over()&&fs>12){fs-=.5;sh.style.fontSize=fs+"pt"}
-  sh.style.minHeight="";
-  $("#fitNote").textContent=fs<16?`ย่อตัวอักษรเหลือ ${fs}pt เพื่อให้พอดี A4 หน้าเดียว`:"ขนาดตัวอักษร 16pt พอดี A4 หน้าเดียว";
+  while(over()&&fs>14){fs-=.5;sh.style.fontSize=fs+"pt"}
+  // ยังเกิน A4 (เช่น ใบลาพนักงานจ้างที่มีผู้บังคับบัญชาหลายชั้น): ย่อทั้งแผ่นเท่ากันหมดด้วย zoom
+  // แล้วขยายความกว้าง/ขอบกลับ ให้ออกมากว้าง 210 มม. ขอบเท่าเดิม — ได้ A4 หน้าเดียวเหมือนกันทุกเครื่อง
+  let z=1;
+  if(sh.scrollHeight>A4+1){
+    z=Math.floor(A4/sh.scrollHeight*100)/100;
+    sh.style.zoom=z;sh.style.width=`calc(210mm / ${z})`;
+    sh.style.padding=`calc(14mm / ${z}) calc(18mm / ${z}) calc(12mm / ${z}) calc(22mm / ${z})`;
+    while(sh.scrollHeight*z>A4+1&&z>.6){z-=.01;sh.style.zoom=z;sh.style.width=`calc(210mm / ${z})`;
+      sh.style.padding=`calc(14mm / ${z}) calc(18mm / ${z}) calc(12mm / ${z}) calc(22mm / ${z})`}
+  }
+  sh.style.minHeight=z<1?`calc(297mm / ${z})`:"";
+  const eff=Math.round(fs*z*10)/10;
+  $("#fitNote").textContent=z<1?`ย่อทั้งแผ่น (เทียบเท่าตัวอักษร ${eff}pt) เพื่อให้พอดี A4 หน้าเดียว`:fs<16?`ย่อตัวอักษรเหลือ ${fs}pt เพื่อให้พอดี A4 หน้าเดียว`:"ขนาดตัวอักษร 16pt พอดี A4 หน้าเดียว";
 }
 /* แบบใบขอยกเลิกวันลา (ตามแบบท้ายประกาศ / แบบที่เทศบาลใช้) */
 function cancelSheet(c){
