@@ -240,7 +240,7 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .printbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .sheetwrap{background:#e9ebe4;border-radius:var(--r-card);padding:24px;overflow:auto;border:1px solid var(--rule)}
 .sheet{width:210mm;min-height:297mm;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:14mm 18mm 12mm 22mm;
-  font-family:"TH SarabunIT๙","TH SarabunIT9","TH Sarabun New","Sarabun",sans-serif;font-size:16pt;line-height:1.28;color:#000}
+  font-family:"LeaveSarabun","TH Sarabun New","TH SarabunPSK","Sarabun",sans-serif;font-size:16pt;line-height:1.28;color:#000}
 .sheet .c{text-align:center}.sheet .r{text-align:right}
 .sheet h4{margin:0;text-align:center;font-size:17pt;font-weight:700}
 .sheet .ln{display:flex;align-items:baseline;gap:0;white-space:nowrap;margin:0}
@@ -266,7 +266,7 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .sheet .cmt{border-bottom:1px dotted #000;height:7mm}
 /* ยังไม่ผ่านการตรวจสอบ → ลายน้ำ */
 .sheet{position:relative}
-.sheet.wm:after{content:"ยังไม่ผ่านการตรวจสอบ";position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-30deg);font:700 48pt "TH SarabunIT๙","Sarabun",sans-serif;color:rgba(172,26,28,.18);border:4px solid rgba(172,26,28,.18);padding:2mm 8mm;white-space:nowrap;pointer-events:none}
+.sheet.wm:after{content:"ยังไม่ผ่านการตรวจสอบ";position:absolute;left:50%;top:45%;transform:translate(-50%,-50%) rotate(-30deg);font:700 48pt "LeaveSarabun","TH Sarabun New","Sarabun",sans-serif;color:rgba(172,26,28,.18);border:4px solid rgba(172,26,28,.18);padding:2mm 8mm;white-space:nowrap;pointer-events:none}
 /* ลงนามอิเล็กทรอนิกส์ + กรอบรหัสตรวจสอบ */
 .sig>.fx.esig{font-style:italic;font-weight:700;color:#0b2a8a;letter-spacing:.02em}
 .sig>.esn{grid-column:2;text-align:center;font-size:.72em;line-height:1;margin-top:-1px}
@@ -274,10 +274,11 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .vbox .qr{width:16mm;height:16mm;flex:none}.vbox .qr svg{width:100%;height:100%;display:block}
 .printlock{background:var(--error-soft);color:var(--error);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
 @media print{.sig>.fx.esig{color:#000}}
-/* การพิมพ์: ขอบกระดาษกำหนดด้วย @page (เท่ากับ padding ของแผ่นบนจอ) แทนการให้แผ่นสูง 297 มม.เต็ม
-   เพราะเครื่องพิมพ์ส่วนใหญ่พิมพ์ชิดขอบไม่ได้ (ขอบที่พิมพ์ไม่ได้ ~4 มม.) ทำให้ล้นไปหน้า 2 */
+/* การพิมพ์ใบลา: @page ขอบ 0 แล้วเว้นขอบด้วย padding ของแผ่นแทน (ระยะขอบเท่าเดิม 14/18/12/22 มม.)
+   — เบราว์เซอร์ไม่มีที่วางหัว/ท้ายกระดาษ (วันเวลา ชื่อเว็บ ลิงก์ เลขหน้า) จึงไม่พิมพ์ออกมาแม้เครื่องนั้นติ๊กไว้
+   — แผ่นสูงตามเนื้อหา (ไม่บังคับ 297 มม.) จึงไม่ล้นไปหน้า 2 */
 @media print{
-  @page{size:A4 portrait;margin:14mm 18mm 12mm 22mm}
+  @page{size:A4 portrait;margin:0}
   html,body{background:#fff!important;margin:0}
   body>*:not(.shell){display:none!important}
   .shell{display:block}.side,.topbar,.pwbanner{display:none!important}
@@ -291,7 +292,7 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
   .rep{box-shadow:none!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important}
   #v-print .pagehead,#v-print .printbar,#v-print .printhelp{display:none!important}
   .sheetwrap{background:none;padding:0;border:0;border-radius:0;overflow:visible}
-  .sheet{box-shadow:none;margin:0;padding:0;width:auto;min-height:0;height:auto;break-inside:avoid;page-break-inside:avoid;page-break-after:avoid}
+  .sheet{box-shadow:none;margin:0;padding:14mm 18mm 12mm 22mm;width:auto;min-height:0;height:auto;break-inside:avoid;page-break-inside:avoid;page-break-after:avoid}
   .f{color:#000}.box.x:after{color:#000}.sheet table.s td.v{color:#000}
 }
 .note{font-size:13px;color:var(--muted)}
@@ -405,9 +406,12 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
 .busy{position:fixed;inset:0;background:rgba(14,61,20,.18);display:none;place-items:center;z-index:200;cursor:progress}
 .busy.on{display:grid}
 /* รายงานการลา — แผ่น A4 แนวนอน */
-@page rep{size:A4 landscape;margin:10mm 10mm 12mm 12mm}
+/* รายงานหลายหน้า: คงขอบ @page ไว้ (ให้ทุกหน้ามีขอบ) แล้วใส่เลขหน้าเอง — เบราว์เซอร์ตระกูล Chromium (Edge/Chrome รุ่นใหม่)
+   จะไม่พิมพ์หัว/ท้ายกระดาษของตัวเองเมื่อหน้าเว็บกำหนดช่องขอบกระดาษ (@bottom-right) */
+@page rep{size:A4 landscape;margin:10mm 10mm 12mm 12mm;
+  @bottom-right{content:"หน้า " counter(page) " / " counter(pages);font:11pt "LeaveSarabun","TH Sarabun New",sans-serif;color:#444}}
 .rep{width:297mm;min-height:150mm;margin:0 auto;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:10mm 10mm 12mm 12mm;
-  font-family:"TH SarabunIT๙","TH SarabunIT9","TH Sarabun New","Sarabun",sans-serif;font-size:14pt;line-height:1.2;color:#000}
+  font-family:"LeaveSarabun","TH Sarabun New","TH SarabunPSK","Sarabun",sans-serif;font-size:14pt;line-height:1.2;color:#000}
 .rep .rh{text-align:center;margin-bottom:3mm}.rep .rh b{font-size:17pt;display:block}
 .rep .rmeta{font-size:12.5pt;margin-bottom:2.5mm}
 .rep table{width:100%;border-collapse:collapse;margin-bottom:4mm}
@@ -661,7 +665,7 @@ table.t td{border-bottom:1px solid var(--sunk)}
   <div class="printbar">
     <button class="btn ghost" onclick="goBack()" title="กลับไปหน้าก่อนหน้า">← ย้อนกลับ</button>
     <select class="inp" id="pSel" style="max-width:520px"></select>
-    <button class="btn pri" onclick="window.print()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์ (A4)</button>
+    <button class="btn pri" onclick="doPrint()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์ (A4)</button>
     <button class="btn ghost" id="btnPdf"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 15h6M12 12v6"/></svg>บันทึกเป็น PDF</button>
     <span class="note" id="fitNote"></span>
   </div>
@@ -1393,6 +1397,8 @@ function sigBlock(name,pos,dateLine=true,suffix=""){
   return `<div class="sig">${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${row("(ตำแหน่ง)",pos)}${dateLine?row("วันที่",""):""}</div>`;
 }
 function renderPrint(){
+  // ฟอนต์มาถึงหลังวาดครั้งแรก → วัดขนาดใหม่ให้พอดี A4 ด้วยฟอนต์จริง
+  if(!loadPrintFont.p)loadPrintFont().then(()=>{if(curView==="print"&&$("#sheet .ln"))fitSheet()});
   const opts=[...L.filter(x=>!x.src&&x.st!=="cancel"),...CX.filter(c=>c.kind!=="recall")].filter(x=>ROLE!=="user"||x.pid===ME).sort((a,b)=>b.no.localeCompare(a.no));
   if(!opts.length){$("#pSel").innerHTML="";$("#sheet").innerHTML=`<p class="note" style="padding:20mm;text-align:center">ยังไม่มีใบลาให้พิมพ์</p>`;$("#printLock").innerHTML="";$$("#v-print .printbar .btn").forEach(b=>b.disabled=true);return}
   if(!printNo||!opts.some(x=>x.no===printNo)) printNo=(opts.find(x=>x.st==="wait")||opts[0]).no;
@@ -1518,7 +1524,7 @@ function cancelSheet(c){
 $("#pSel").onchange=e=>{printNo=e.target.value;renderPrint()};
 // รอบแรก: ใช้หน้าต่างพิมพ์ของเบราว์เซอร์ → เลือกเครื่องพิมพ์ "Save as PDF" / "Microsoft Print to PDF"
 // (รอบถัดไป: สร้าง PDF ฝั่งเซิร์ฟเวอร์และเก็บสำเนาใบลาที่อนุญาตแล้วไป OneDrive)
-$("#btnPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(()=>window.print(),600)};
+$("#btnPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(doPrint,600)};
 
 /* ================= รายงานการลาตามช่วงวันที่ =================
    นับวันลาเฉพาะส่วนที่อยู่ในช่วงวันที่เลือก (ใบลาคาบเกี่ยวช่วง → นับเฉพาะวันในช่วง)
@@ -1541,8 +1547,8 @@ function rpInit(){
   $("#rq").addEventListener("input",rpPickList);
   $("#rPickAll").onclick=()=>{$$("#rPickList input").forEach(i=>RP.pick.add(+i.value));rpPickList();renderReport()};
   $("#rPickNone").onclick=()=>{RP.pick.clear();rpPickList();renderReport()};
-  $("#rPrint").onclick=()=>window.print();
-  $("#rPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(()=>window.print(),600)};
+  $("#rPrint").onclick=doPrint;
+  $("#rPdf").onclick=()=>{toast("ในหน้าต่างพิมพ์ เลือกเครื่องพิมพ์ “Save as PDF” หรือ “Microsoft Print to PDF”");setTimeout(doPrint,600)};
   $("#rCsv").onclick=rpCsv;
 }
 function rpPickList(){
@@ -1575,6 +1581,7 @@ function rpData(){
     stTxt:withWait?"ใบลาที่อนุญาตแล้วและที่รอผลอนุมัติ":"เฉพาะใบลาที่อนุญาตแล้ว"};
 }
 function renderReport(){
+  loadPrintFont();
   rpInit();
   const chk=ROLE==="checker";
   $("#rScopeBox").style.display=chk?"":"none";$("#rOnlyLb").style.display=chk?"":"none";
@@ -1640,8 +1647,39 @@ function rpCsv(){
   toast("ส่งออกแล้ว — เปิดไฟล์ .csv ด้วย Excel ได้เลย");
 }
 // พิมพ์จากหน้ารายงาน (ปุ่มหรือ Ctrl+P) → พิมพ์รายงานแทนแบบฟอร์มใบลา
-window.addEventListener("beforeprint",()=>document.body.classList.toggle("rep-print",curView==="report"));
-window.addEventListener("afterprint",()=>document.body.classList.remove("rep-print"));
+/* ฟอนต์พิมพ์ TH Sarabun New ฝังจากเว็บของระบบ — โหลดเฉพาะเมื่อเปิดหน้าพิมพ์/รายงาน ทุกเครื่องจึงพิมพ์ออกมาเหมือนกัน */
+function loadPrintFont(){
+  if(!loadPrintFont.p) loadPrintFont.p=new Promise(res=>{
+    const l=document.createElement("link");l.rel="stylesheet";l.href="https:\/\/uthaicity.github.io/leave/thsarabun.css";
+    l.onload=()=>Promise.all(["16pt","bold 16pt","italic bold 16pt"].map(f=>document.fonts.load(f+" LeaveSarabun","กข"))).then(res,res);
+    l.onerror=()=>res();document.head.appendChild(l);
+  });
+  return loadPrintFont.p;
+}
+async function doPrint(){
+  busy(true);
+  try{await Promise.race([loadPrintFont(),new Promise(r=>setTimeout(r,5000))])}finally{busy(false)}
+  window.print();
+}
+// ชื่อไฟล์ PDF ตอนบันทึก (เบราว์เซอร์ใช้ชื่อหน้าเว็บ) — ใส่เลขที่ใบลา ชื่อ ประเภท วันลา ไม่ให้ซ้ำกัน
+const fileSafe=s=>String(s).replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g," ").trim();
+function printTitle(){
+  if(curView==="report"){
+    const D=rpData(); if(!D.f||!D.t) return null;
+    const who=ROLE!=="checker"?(P.find(p=>p.id===ME)||{}).name:D.scope==="pick"?`เลือก ${RP.pick.size} คน`:($("#rDiv").value||"ทุกกอง");
+    return fileSafe(`รายงานการลา ${thShort(D.f)} - ${thShort(D.t)} ${who||""}`);
+  }
+  const x=L.find(l=>l.no===printNo)||CX.find(c=>c.no===printNo); if(!x) return null;
+  const p=P.find(q=>q.id===x.pid)||{};
+  return fileSafe(`${x.ref?"ขอยกเลิกวันลา":"ใบลา"} ${x.no} ${p.name||""} ${TYPES[x.t]?TYPES[x.t].n:""} ${range(x.from,x.to)}`);
+}
+let titleKeep=null;
+window.addEventListener("beforeprint",()=>{
+  document.body.classList.toggle("rep-print",curView==="report");
+  const t=(curView==="print"||curView==="report")?printTitle():null;
+  if(t){titleKeep=document.title;document.title=t}
+});
+window.addEventListener("afterprint",()=>{document.body.classList.remove("rep-print");if(titleKeep!==null){document.title=titleKeep;titleKeep=null}});
 
 /* ================= บทบาทผู้ใช้ ================= */
 let ROLE="user", ME=0;
