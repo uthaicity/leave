@@ -43,7 +43,7 @@
   };
   function runner(s,f){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){return runner(h,f)};if(k==="withFailureHandler")return function(h){return runner(s,h)};return function(){var a=arguments;setTimeout(function(){try{var fn=api[k];if(!fn)throw new Error("no mock "+k);s&&s(fn.apply(null,a))}catch(e){f?f(e):show(String(e))}},120)}}})}
   window.google={script:{run:runner(null,null)}};
-  try{sessionStorage.setItem("leave.token","test")}catch(_){}
+  try{if(/login/.test(location.search))sessionStorage.removeItem("leave.token");else sessionStorage.setItem("leave.token","test")}catch(_){}
 })();
 </script>
 
