@@ -773,6 +773,27 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
   .inp{min-height:46px}
   .item{grid-template-columns:auto 1fr;padding:12px 14px}
   .item .end{grid-column:1/-1;text-align:left}
+  .tscroll table.t th,.tscroll table.t td{white-space:nowrap}
+  /* ติดตามผลอนุมัติ: ตารางกลายเป็นการ์ดทีละใบ */
+  #v-track .card:has(#tBody){background:none;box-shadow:none;border-radius:0}
+  #v-track .tscroll{overflow:visible}
+  #v-track table.t,#v-track table.t tbody{display:block}
+  #v-track table.t thead{display:none}
+  #v-track table.t tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:#fff;border-radius:22px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow-sm)}
+  #v-track table.t td{display:block;padding:0;border:0;white-space:normal}
+  #v-track table.t td:nth-child(1){order:1;color:var(--muted);font-size:.85rem}
+  #v-track table.t td:nth-child(8){order:2;margin-left:auto}
+  #v-track table.t td:nth-child(2){order:3;width:100%}
+  #v-track table.t td:nth-child(3){order:4}
+  #v-track table.t td:nth-child(4){order:5}
+  #v-track table.t td:nth-child(5){order:6;color:var(--muted)}
+  #v-track table.t td:nth-child(5):after{content:" วัน"}
+  #v-track table.t td:nth-child(6){order:7;width:100%;font-size:.85rem;color:var(--muted)}
+  #v-track table.t td:nth-child(6):before{content:"ผู้มีอำนาจอนุญาต: "}
+  #v-track table.t td:nth-child(7){order:8;width:100%}
+  #v-track table.t td:nth-child(7) .steps i{flex:1;width:auto}
+  #v-track table.t td:nth-child(9){order:9;width:100%;display:flex;flex-wrap:wrap;gap:8px;white-space:normal!important}
+  #v-track table.t td[colspan]{width:100%;text-align:center;color:var(--muted)}
 }
 @media print{.side{display:none!important}main{padding:0!important}}
 </style>
