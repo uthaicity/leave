@@ -39,7 +39,7 @@
     apiResume:function(){return {ok:true,data:data(role)}},
     apiHoli:function(){return data(role).HOLI},
     apiAct:function(tk,a){return {ok:true,msg:"(หน้าทดสอบ) ทำรายการ "+a+" แล้ว — ไม่ได้บันทึกจริง",data:data(role)}},
-    apiSig:function(){return {ok:true,sigs:[]}},apiSignPad:function(){return {ok:true}},apiLogout:function(){return {ok:true}}
+    apiSig:function(t,op){return op==="list"?{ok:true,list:[{id:"s1",name:"ทดสอบ คนที่1",pos:"นักจัดการงานทั่วไป",png:""},{id:"s2",name:"ทดสอบ คนที่6",pos:"เจ้าพนักงานธุรการ",png:""}]}:{ok:true,S:{}}},apiSignPad:function(){return {ok:true}},apiLogout:function(){return {ok:true}}
   };
   function runner(s,f){return new Proxy({},{get:function(_,k){if(k==="withSuccessHandler")return function(h){return runner(h,f)};if(k==="withFailureHandler")return function(h){return runner(s,h)};return function(){var a=arguments;setTimeout(function(){try{var fn=api[k];if(!fn)throw new Error("no mock "+k);s&&s(fn.apply(null,a))}catch(e){f?f(e):show(String(e))}},120)}}})}
   window.google={script:{run:runner(null,null)}};
