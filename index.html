@@ -1581,7 +1581,8 @@ function renderPrint(){
   const emp=isEmp(p), u=used(p.id,x.t,x.no,fyOf(x.from)), [d1,m1,y1]=dParts(x.from),[d2,m2,y2]=dParts(x.to),[dn,mn,yn]=dParts((x.subAt||iso(TODAY)).slice(0,10));
   const subj={sick:"ขอลาป่วย",biz:"ขอลากิจส่วนตัว",vac:"ขอลาพักผ่อน",mat:"ขอลาคลอดบุตร",ord:"ขอลาอุปสมบท"}[x.t];
   const posFull=p.pos+(p.lvl&&!/^(หัวหน้า|ผู้อำนวยการ|ปลัด|รองปลัด)/.test(p.pos)?p.lvl:"");
-  const last=L.filter(l=>l.pid===p.id&&l.t===x.t&&l.st==="ok"&&l.from<x.from).sort((a,b)=>b.from.localeCompare(a.from))[0];
+  // แบบใบลาป่วย/กิจ/คลอด: "ข้าพเจ้าได้ลา ☐ป่วย ☐กิจส่วนตัว ☐คลอดบุตร ครั้งสุดท้าย" = การลาครั้งล่าสุดใน 3 ประเภทนี้รวมกัน (ติ๊กตามประเภทของครั้งนั้น ไม่ใช่ประเภทใบที่ยื่น)
+  const last=L.filter(l=>l.pid===p.id&&["sick","biz","mat"].includes(l.t)&&l.st==="ok"&&l.from<x.from).sort((a,b)=>b.from.localeCompare(a.from))[0];
   const finPos=fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r;
   const head=`<div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
    <div class="ln"><span>เรื่อง</span>${F(subj,71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l")}</div>`;
@@ -1595,7 +1596,7 @@ function renderPrint(){
   const req=`<div class="req"><div class="ln" style="grid-area:2/1">ขอลา</div><div class="ln" style="grid-area:1/2">${B(x.t==="sick")}<span>ป่วย</span></div><div class="ln" style="grid-area:2/2">${B(x.t==="biz")}<span>กิจส่วนตัว</span></div><div class="ln" style="grid-area:3/2">${B(x.t==="mat")}<span>คลอดบุตร</span></div><div class="ln" style="grid-area:2/3"><span>เนื่องจาก</span>${F(reasonTxt,"","grow l")}</div></div>`;
   // ลาครั้งสุดท้าย + ที่ติดต่อ + โทรศัพท์ (ป่วย/กิจ/คลอด) — 3 บรรทัดตามแบบกระดาษ
   const [l1,l2,l3]=dParts(last&&last.from),[l4,l5,l6]=dParts(last&&last.to);
-  const lastLines=`<div class="ln"><span>ข้าพเจ้าได้ลา</span>${B(last&&x.t==="sick")}<span>ป่วย</span>${B(last&&x.t==="biz")}<span>กิจส่วนตัว</span>${B(last&&x.t==="mat")}<span>คลอดบุตร ครั้งสุดท้ายตั้งแต่วันที่</span>${F(l1,8)}<span>เดือน</span>${F(l2,19)}<span>พ.ศ.</span>${F(l3,"","grow")}</div>
+  const lastLines=`<div class="ln"><span>ข้าพเจ้าได้ลา</span>${B(last&&last.t==="sick")}<span>ป่วย</span>${B(last&&last.t==="biz")}<span>กิจส่วนตัว</span>${B(last&&last.t==="mat")}<span>คลอดบุตร ครั้งสุดท้ายตั้งแต่วันที่</span>${F(l1,8)}<span>เดือน</span>${F(l2,19)}<span>พ.ศ.</span>${F(l3,"","grow")}</div>
    <div class="ln"><span>ถึงวันที่</span>${F(l4,8)}<span>เดือน</span>${F(l5,19)}<span>พ.ศ.</span>${F(l6,13)}<span>มีกำหนด</span>${F(last?fmt(last.d):"",10)}<span>วัน ในระหว่างลาจะติดต่อกับข้าพเจ้าได้ที่</span></div>
    <div class="ln">${F(x.addr,"","grow l")}<span>หมายเลขโทรศัพท์</span>${F(x.tel,35)}</div>`;
   if(emp){
