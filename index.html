@@ -267,9 +267,10 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .f{display:inline-block;text-align:center;padding:0 3px;color:#0b2a8a;white-space:nowrap;overflow:hidden;height:1.2em;line-height:1.2em;flex:0 0 auto;
   background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
 .f.grow{flex:1 1 0;min-width:8mm}.f.l{text-align:left}
+.f.ext{flex:0 1 auto;max-width:100%}/* ยาวเท่าเดิมเป็นอย่างน้อย ยืดตามข้อความได้ถึงสุดบรรทัด (เช่น เรียน ผู้รักษาราชการแทน) */
 .box{display:inline-block;width:11pt;height:11pt;border:1px solid #000;margin:0 3px .27em;position:relative;flex:none;align-self:flex-end}
 .box.x:after{content:"✓";position:absolute;left:0;top:-7pt;font-size:15pt;line-height:1;color:#0b2a8a}
-.sheet .req{display:grid;grid-template-columns:17mm 34mm 1fr;grid-template-rows:repeat(3,1.2em);margin-left:19mm}
+.sheet .req{display:grid;grid-template-columns:17mm 34mm minmax(0,1fr);grid-template-rows:repeat(3,1.2em);margin-left:19mm}
 .sheet .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:6mm;margin-top:1mm}
 .sheet .h{font-weight:700;text-align:center}
 .sheet table.s{border-collapse:collapse;width:100%;text-align:center;font-size:15pt}
@@ -697,10 +698,10 @@ table.t td{border-bottom:1px solid var(--sunk)}
         <label><input type="radio" name="half" value="full" checked><span>เต็มวัน</span></label>
         <label><input type="radio" name="half" value="am"><span>ครึ่งวันเช้า</span></label>
         <label><input type="radio" name="half" value="pm"><span>ครึ่งวันบ่าย</span></label></div></div>
-      <div class="field"><label for="fReason">เนื่องจาก</label><input class="inp" id="fReason" placeholder="เช่น ไปทำธุระต่างจังหวัด"></div>
+      <div class="field"><label for="fReason">เนื่องจาก</label><input class="inp" id="fReason" maxlength="50" placeholder="เช่น ไปทำธุระต่างจังหวัด"><div class="hint lenhint" data-for="fReason"></div></div>
       <div class="row2">
-        <div class="field"><label for="fAddr">ระหว่างลาติดต่อได้ที่</label><input class="inp" id="fAddr" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด"></div>
-        <div class="field"><label for="fTel">หมายเลขโทรศัพท์</label><input class="inp" id="fTel" placeholder="0xx-xxx-xxxx" inputmode="tel"></div>
+        <div class="field"><label for="fAddr">ระหว่างลาติดต่อได้ที่</label><input class="inp" id="fAddr" maxlength="55" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด"><div class="hint lenhint" data-for="fAddr"></div></div>
+        <div class="field"><label for="fTel">หมายเลขโทรศัพท์</label><input class="inp" id="fTel" maxlength="18" placeholder="0xx-xxx-xxxx" inputmode="tel"><div class="hint lenhint" data-for="fTel"></div></div>
       </div>
       <div class="btns">
         <button class="btn pri" id="btnSave">บันทึกใบลา</button>
@@ -861,7 +862,7 @@ table.t td{border-bottom:1px solid var(--sunk)}
     <div class="card"><div class="hd"><h3>ผู้รักษาราชการแทนหัวหน้ากอง/สำนัก</h3><span class="note">ตามคำสั่งเทศบาล</span></div>
       <div class="tscroll"><table class="t"><thead><tr><th>กอง/สำนัก</th><th>ผู้รักษาราชการแทน</th><th>ช่วงวันที่</th><th>สถานะ</th><th></th></tr></thead><tbody id="actBody"></tbody></table></div></div>
     <div class="card"><div class="hd"><h3 id="acTitle">เพิ่มผู้รักษาราชการแทน</h3><button class="btn ghost sm" id="acNew">+ เพิ่มรายการใหม่</button></div><div class="bd">
-      <div class="alert info"><span>ℹ</span><div>ใบลาของบุคลากรในกอง/สำนักนี้ที่ <b>วันเริ่มลา</b> อยู่ในช่วงวันที่ จะเสนอผู้รักษาราชการแทนแทนหัวหน้ากอง/สำนัก และใช้อำนาจอนุญาตของหัวหน้ากอง/สำนัก · ใบลาของหัวหน้ากอง/สำนักเองยังเสนอปลัดเทศบาลตามเดิม</div></div>
+      <div class="alert info"><span>ℹ</span><div>ใบลาของบุคลากรในกอง/สำนักนี้ที่ <b>เขียน (ยื่น) ใบลา</b> ในช่วงวันที่นี้ (วันที่ที่ลงในแบบฟอร์ม ไม่ใช่วันที่ลา) จะเสนอผู้รักษาราชการแทนแทนหัวหน้ากอง/สำนัก และใช้อำนาจอนุญาตของหัวหน้ากอง/สำนัก · ใบลาของหัวหน้ากอง/สำนักเองยังเสนอปลัดเทศบาลตามเดิม</div></div>
       <div class="field"><label>กอง/สำนัก</label><select class="inp" id="acDiv"></select><div class="hint" id="acHead"></div></div>
       <div class="field"><label>ผู้รักษาราชการแทน</label><select class="inp" id="acWho"></select></div>
       <div class="field"><label>ตำแหน่งที่พิมพ์ในใบลา</label><input class="inp" id="acLabel"><div class="hint">ระบบเติมให้ตามตำแหน่ง แก้ไขได้</div></div>
@@ -934,7 +935,7 @@ table.t td{border-bottom:1px solid var(--sunk)}
       <div class="field"><label for="cxFrom">ยกเลิกตั้งแต่วันที่</label><input type="date" class="inp" id="cxFrom"><div class="be" id="cxFromBe"></div></div>
       <div class="field"><label for="cxTo">ถึงวันที่</label><input type="date" class="inp" id="cxTo"><div class="be" id="cxToBe"></div></div>
     </div>
-    <div class="field"><label for="cxReason" id="cxReasonLb">เหตุผลที่ขอยกเลิก</label><input class="inp" id="cxReason" placeholder="เช่น ธุระเสร็จก่อนกำหนด / มีราชการจำเป็น"></div>
+    <div class="field"><label for="cxReason" id="cxReasonLb">เหตุผลที่ขอยกเลิก</label><input class="inp" id="cxReason" maxlength="70" placeholder="เช่น ธุระเสร็จก่อนกำหนด / มีราชการจำเป็น"><div class="hint lenhint" data-for="cxReason"></div></div>
     <div id="cxMsg"></div>
   </div>
   <div class="ft"><button class="btn ghost" value="cancel" formnovalidate>ปิด</button><button class="btn pri" id="cxOk" value="ok">บันทึก</button></div>
@@ -1157,7 +1158,8 @@ function allowedTypes(p){
   return ["sick","biz","vac","mat","ord"];
 }
 // สายเสนอใบลา
-// หัวหน้ากอง/สำนัก ณ วันที่เริ่มลา: ถ้าวันนั้นอยู่ในช่วงของผู้รักษาราชการแทน → ผู้รักษาราชการแทนเป็นผู้เสนอ/มีอำนาจแทน
+// หัวหน้ากอง/สำนัก ณ วันที่เขียนใบลา/ใบขอยกเลิก (วันที่ยื่น ตามที่ลงในแบบฟอร์ม): ถ้าวันนั้นอยู่ในช่วงของผู้รักษาราชการแทน → ผู้รักษาราชการแทนเป็นผู้เสนอ/มีอำนาจแทน
+const atOf=x=>String(x&&(x.subAt||x.created)||iso(TODAY)).slice(0,10);
 const actOn=(a,at)=>(!a.from||a.from<=at)&&(!a.to||a.to>=at);
 function divHeadAt(div,at){
   if(!at||!DIVBASE) return DIVHEAD[div];
@@ -1261,7 +1263,7 @@ function renderHome(){
   if(mis) al.push(["err","!",`<b>ยังไม่ยืนยันอายุราชการ 10 ปี ${mis} ราย</b> — ระบบใช้เพดานสะสม 20 วันไปก่อน`]);
   $("#chkAlerts").innerHTML=al.map(([c,i,s])=>`<div class="alert ${c}"><span>${i}</span><div>${s}</div></div>`).join("")||`<p class="note">ไม่มีเรื่องต้องติดตาม</p>`;
   renderWeek();
-  $("#pendList").innerHTML=pend.slice(0,4).map(x=>{const p=P.find(p=>p.id===x.pid);const c=chainFor(p,x.t,x.d,x.from);const cur=c.steps[Math.min(x.step,c.steps.length-1)];return `<li><div><div class="who">${p.name}</div><div class="meta">${TYPES[x.t].n} ${range(x.from,x.to)} · อยู่ที่ ${cur.r}</div></div><div class="end"><span class="st wait">รอผล</span></div></li>`}).join("");
+  $("#pendList").innerHTML=pend.slice(0,4).map(x=>{const p=P.find(p=>p.id===x.pid);const c=chainFor(p,x.t,x.d,atOf(x));const cur=c.steps[Math.min(x.step,c.steps.length-1)];return `<li><div><div class="who">${p.name}</div><div class="meta">${TYPES[x.t].n} ${range(x.from,x.to)} · อยู่ที่ ${cur.r}</div></div><div class="end"><span class="st wait">รอผล</span></div></li>`}).join("");
 }
 
 // รายชื่อผู้ลา: แท็บ วันนี้ / สัปดาห์นี้ / ล่วงหน้า + กรองตามกอง (แถบสีซ้ายตามประเภทการลา)
@@ -1424,10 +1426,11 @@ function calc(){
   const la=lastOf(p.id), ls=lastOf(p.id,t);
   const lastTxt=l=>l?`<b>${TYPES[l.t].n}</b> ${thFull(l.from)}${l.to!==l.from?` – ${thFull(l.to)}`:""} (${fmt(l.d)} วัน)`:"ยังไม่มีประวัติ";
   $("#cMsgs").innerHTML=`<div class="lastmini"><span>🗓</span><div>ลาครั้งสุดท้าย: ${lastTxt(la)}${la&&ls&&la!==ls?`<br><span class="note">${TYPES[t].n}ครั้งสุดท้าย: ${thFull(ls.from)}${ls.to!==ls.from?` – ${thFull(ls.to)}`:""} (${fmt(ls.d)} วัน)</span>`:""}</div></div>`+m.map(([c,s])=>`<div class="alert ${c}">${s}</div>`).join("");
-  const ch=chainFor(p,t,d,from);
+  const ch=chainFor(p,t,d,iso(TODAY));
   $("#cRule").textContent=isEmp(p)?"พนักงานจ้าง: เสนอถึงนายกทุกประเภท":"หยุดที่ผู้มีอำนาจคนแรก (ประกาศ ก.ท. 2569)";
   $("#cChain").innerHTML=ch.steps.map((s,i)=>`<li class="${i===0?"chk":i===ch.steps.length-1?"fin":""}"><span class="dot">${i+1}</span><div class="r">${s.r}</div><div class="p">${s.p}</div>${i===ch.steps.length-1?`<div class="auth">★ ผู้มีอำนาจอนุญาต</div>`:""}</li>`).join("");
   draft={pid:p.id,t,from,to,d,half,reason:$("#fReason").value,addr:$("#fAddr").value,tel:$("#fTel").value};
+  cntUpd();
   const pb=$(".calbox[data-show=pick]");if(pb.offsetParent)renderCal(pb);
 }
 let draft=null,printNo=null;
@@ -1460,7 +1463,7 @@ const findAny=no=>L.find(l=>l.no===no)||CX.find(c=>c.no===no);
 function renderTrack(){
   const rows=[...L.filter(x=>!x.src),...CX.filter(c=>c.kind!=="recall")].filter(x=>tf==="all"||x.st===tf).sort((a,b)=>b.no.localeCompare(a.no));
   $("#tBody").innerHTML=rows.map(x=>{const p=P.find(p=>p.id===x.pid);const o=x.ref?L.find(l=>l.no===x.ref):x;
-    const c=chainFor(p,o.t,x.ref?x.origD:x.d,o.from);const n=c.steps.length;const step=x.st==="wait"?x.step:n;
+    const c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));const n=c.steps.length;const step=x.st==="wait"?x.step:n;
     const dots=c.steps.map((s,i)=>`<i class="${i<step?"done":i===step&&x.st==="wait"?"cur":""}" title="${s.r}"></i>`).join("");
     const typ=x.ref?`<span class="chip" style="background:#ececec;color:#555">ขอยกเลิก</span> <span class="note">${TYPES[o.t].n} · อ้างอิง ${x.ref}</span>`:`<span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span>${lateChip(x)}`;
     return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${stOf(x)}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
@@ -1477,7 +1480,7 @@ function checkLeave(no){const x=findAny(no);
 async function returnLeave(no){const r=await ask(`ส่งคืนใบลา ${no} ให้ผู้ลาแก้ไข`,"เหตุผลที่ส่งคืน");if(!r)return;return api("return",{no,reason:r});}
 $$("#tFilters button").forEach(b=>b.onclick=()=>{tf=b.dataset.f;$$("#tFilters button").forEach(x=>x.classList.toggle("on",x===b));renderTrack()});
 let resNo=null;
-function openRes(no){resNo=no;const x=findAny(no),p=P.find(p=>p.id===x.pid),o=x.ref?L.find(l=>l.no===x.ref):x,c=chainFor(p,o.t,x.ref?x.origD:x.d,o.from);
+function openRes(no){resNo=no;const x=findAny(no),p=P.find(p=>p.id===x.pid),o=x.ref?L.find(l=>l.no===x.ref):x,c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));
   $("#dlgWho").innerHTML=`<b>${x.no}</b> · ${p.name}<br>${x.ref?`ขอยกเลิก${TYPES[o.t].n} (ใบลา ${x.ref})`:TYPES[x.t].n} ${range(x.from,x.to)} (${fmt(x.d)} วัน)`;$("#dlgBy").value=`${c.steps.at(-1).p} (${c.steps.at(-1).r})`;$("#dlgDate").value=iso(TODAY);$("#dlgNote").value="";$("#dlg").showModal()}
 $("#dlg").addEventListener("close",()=>{if($("#dlg").returnValue==="ok")
   api("result",{no:resNo,st:document.querySelector("input[name=res]:checked").value,by:$("#dlgBy").value,date:$("#dlgDate").value,note:$("#dlgNote").value})});
@@ -1503,7 +1506,7 @@ function openCx(no){
   $("#cxInfo").innerHTML=`<span>📄</span><div><b>${x.no}</b> · ${P.find(p=>p.id===x.pid).name}<br>${TYPES[x.t].n} ${thFull(x.from)}${x.to!==x.from?` – ${thFull(x.to)}`:""} (${fmt(x.d)} วัน) · ${x.st==="wait"?"รอผลอนุมัติ":"อนุญาตแล้ว"}</div>`;
   $("#cxKind").innerHTML=k.map(([v,n],i)=>`<label><input type="radio" name="cxk" value="${v}" ${i===0?"checked":""}><span>${n}</span></label>`).join("");
   $$("input[name=cxk]").forEach(r=>r.onchange=cxKind);
-  $("#cxReason").value="";cxKind();$("#cxDlg").showModal();
+  $("#cxReason").value="";cxKind();cntUpd();$("#cxDlg").showModal();
 }
 function cxKind(){
   const x=cxRef,k=$("input[name=cxk]:checked").value,t=iso(TODAY);
@@ -1532,7 +1535,7 @@ function cxCalc(){
       info=`ยกเลิก ${fmt(d)} วัน → ${left>0?`คงเหลือวันลา ${fmt(left)} วัน (${thShort(f===x.from?addD(to,1):x.from)} – ${thShort(to===x.to?addD(f,-1):x.to)})`:"ยกเลิกทั้งใบลา"}`;
       if(k==="recall") info+=" · การลาสิ้นสุดก่อนวันที่กลับมาปฏิบัติราชการ (ข้อ 9)";
       if(k==="convert"){const taken=countDays(x.from,addD(f,-1),"biz","full");info=`ยกเลิก${TYPES[x.t].n}ทั้งใบ · วันที่หยุดไปแล้ว ${taken} วันทำการ นับเป็นลากิจส่วนตัว (ข้อ ${x.t==="mat"?17:29})`}
-      if(k!=="recall") info+=` · ต้องเสนอใบขอยกเลิกถึง${chainFor(P.find(p=>p.id===x.pid),x.t,x.d,x.from).steps.at(-1).r} (ผู้มีอำนาจอนุญาตเดิม)`;
+      if(k!=="recall") info+=` · ต้องเสนอใบขอยกเลิกถึง${chainFor(P.find(p=>p.id===x.pid),x.t,x.d,iso(TODAY)).steps.at(-1).r} (ผู้มีอำนาจอนุญาตเดิม)`;
     }
   }
   $("#cxMsg").innerHTML=(err?`<div class="alert err">${err}</div>`:"")+(info&&!err?`<div class="alert ${k==="withdraw"?"info":"ok"}">${info}</div>`:"");
@@ -1549,15 +1552,23 @@ $("#cxOk").onclick=e=>{
   });
 };
 
+/* จำนวนตัวอักษรที่พิมพ์ได้ (maxlength วัดจากช่องในแบบพิมพ์ที่แคบที่สุด ให้พอดีบรรทัดที่ 16pt ไม่ต้องย่อตัวอักษร) */
+function cntUpd(){$$(".lenhint").forEach(h=>{const i=$("#"+h.dataset.for);if(!i)return;const n=i.value.length,m=+i.maxLength;
+  h.textContent=n?`${n}/${m} ตัวอักษร${n>=m?" · ครบแล้ว":""}`:`พิมพ์ได้ไม่เกิน ${m} ตัวอักษร (พอดีบรรทัดในแบบพิมพ์)`;h.style.color=n>=m?"var(--error)":""})}
+document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches(".inp[maxlength]"))cntUpd()});
+
 /* ================= PRINT ================= */
 // ช่องกรอกในแบบพิมพ์: ไม่มีข้อมูล → "-" กึ่งกลาง (เส้นจุดทุกช่องจึงอยู่ระดับเดียวกัน) · w = ความกว้าง มม.
-const F=(v,w,cls="")=>`<span class="f ${cls}"${w?` style="width:${w}mm"`:""}>${v===""||v==null?"-":v}</span>`;
+const F=(v,w,cls="")=>`<span class="f ${cls}"${w?` style="${/\bext\b/.test(cls)?"min-":""}width:${w}mm"`:""}>${v===""||v==null?"-":v}</span>`;
 const B=on=>`<span class="box ${on?"x":""}"></span>`;
 function dParts(s){if(!s)return["","",""];const d=pd(s);return[d.getDate(),MONTHS[d.getMonth()],be(d)]}
 // ชื่อในวงเล็บกับตำแหน่งอยู่คอลัมน์เดียวกัน จึงกึ่งกลางตรงกันเสมอ · เหนือบรรทัด (ลงชื่อ) เว้นว่าง 12pt
 function sigBlock(name,pos,dateLine=true,suffix="",head="",posLine=true){
   const row=(lb,v,sx="")=>`<span class="lb">${lb}</span><span class="fx">${v}</span><span class="sx">${sx}</span>`;
-  return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}<span class="sgap"></span>${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${posLine?row("(ตำแหน่ง)",pos):""}${dateLine?row("วันที่",""):""}</div>`;
+  // ตำแหน่งผู้รักษาราชการแทนยาวเกินช่อง → แยก 2 บรรทัดแบบหนังสือราชการ ("ผอ.กองช่าง" / "รักษาราชการแทน ผอ.กองการประปา") ตัวอักษรไม่ต้องย่อ
+  const m=posLine&&/^(.+?)\s+(รักษาราชการแทน\s*.+)$/.exec(pos||"");
+  const posRows=!posLine?"":m?row("(ตำแหน่ง)",m[1])+`<span class="fx" style="grid-column:1/-1">${m[2]}</span>`:row("(ตำแหน่ง)",pos);
+  return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}<span class="sgap"></span>${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${posRows}${dateLine?row("วันที่",""):""}</div>`;
 }
 /* ปรับสถิติวันลารายบุคคล (ผู้ดูแลสถิติวันลา) */
 let adjPid=null;
@@ -1604,7 +1615,7 @@ function renderPrint(){
   const cxp=CX.find(c=>c.no===printNo);
   if(cxp){$("#sheet").innerHTML=cancelSheet(cxp);fitSheet();$("#sheet").classList.remove("wm");$("#printLock").innerHTML="";$$("#v-print .printbar .btn").forEach(b=>b.disabled=false);return}
   const x=L.find(l=>l.no===printNo),p=P.find(p=>p.id===x.pid);
-  const c=chainFor(p,x.t,x.d,x.from),fin=c.steps.at(-1),mids=c.steps.slice(1,-1);
+  const c=chainFor(p,x.t,x.d,atOf(x)),fin=c.steps.at(-1),mids=c.steps.slice(1,-1);
   const emp=isEmp(p), u=used(p.id,x.t,x.no,fyOf(x.from)), [d1,m1,y1]=dParts(x.from),[d2,m2,y2]=dParts(x.to),[dn,mn,yn]=dParts((x.subAt||iso(TODAY)).slice(0,10));
   const subj={sick:"ขอลาป่วย",biz:"ขอลากิจส่วนตัว",vac:"ขอลาพักผ่อน",mat:"ขอลาคลอดบุตร",ord:"ขอลาอุปสมบท"}[x.t];
   const posFull=p.pos+(p.lvl&&!/^(หัวหน้า|ผู้อำนวยการ|ปลัด|รองปลัด)/.test(p.pos)?p.lvl:"");
@@ -1612,7 +1623,7 @@ function renderPrint(){
   const last=L.filter(l=>l.pid===p.id&&["sick","biz","mat"].includes(l.t)&&l.st==="ok"&&l.from<x.from).sort((a,b)=>b.from.localeCompare(a.from))[0];
   const finPos=fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r;
   const head=`<div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
-   <div class="ln"><span>เรื่อง</span>${F(subj,71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l")}</div>`;
+   <div class="ln"><span>เรื่อง</span>${F(subj,71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l ext")}</div>`;
   const reasonTxt=x.reason||(x.t==="sick"?"ป่วย":x.t==="biz"?"ติดธุระส่วนตัว":"");
   const ngan=(p.ngan||"").replace(/^งาน/,""), fai=(p.fai||"").replace(/^ฝ่าย/,"");
   let body="";
@@ -1706,7 +1717,7 @@ function fitSheet(){
 /* แบบใบขอยกเลิกวันลา (ตามแบบท้ายประกาศ / แบบที่เทศบาลใช้) */
 function cancelSheet(c){
   const o=L.find(l=>l.no===c.ref),p=P.find(q=>q.id===c.pid);
-  const ch=chainFor(p,o.t,c.origD,o.from),fin=ch.steps.at(-1),mids=ch.steps.slice(1,-1);
+  const ch=chainFor(p,o.t,c.origD,atOf(c)),fin=ch.steps.at(-1),mids=ch.steps.slice(1,-1);
   const finPos=fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r;
   const posFull=p.pos+(p.lvl&&!/^(หัวหน้า|ผู้อำนวยการ|ปลัด|รองปลัด)/.test(p.pos)?p.lvl:"");
   const [dn,mn,yn]=dParts(c.created),[a1,b1,c1]=dParts(c.origFrom),[a2,b2,c2]=dParts(c.origTo),[e1,f1,g1]=dParts(c.from),[e2,f2,g2]=dParts(c.to);
@@ -1714,7 +1725,7 @@ function cancelSheet(c){
   const cmt=`<div class="cmt"></div><div class="cmt"></div>`;
   return `<h4>แบบใบขอยกเลิกวันลา</h4>
    <div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
-   <div class="ln"><span>เรื่อง</span>${F("ขอยกเลิกวันลา",71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l")}</div>
+   <div class="ln"><span>เรื่อง</span>${F("ขอยกเลิกวันลา",71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l ext")}</div>
    <div class="ln ind"><span>ตามที่ข้าพเจ้า</span>${F(p.name,"","grow")}<span>ตำแหน่ง</span>${F(posFull,"","grow")}</div>
    <div class="ln"><span>ระดับ</span>${F(p.lvl,40)}<span>สังกัด</span>${F([p.ngan,p.fai,p.div].filter(Boolean).join(" "),"","grow l")}</div>
    <div class="ln"><span>ได้รับอนุญาตให้ลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(a1,9)}<span>เดือน</span>${F(b1,24)}<span>พ.ศ.</span>${F(c1,"","grow")}</div>
