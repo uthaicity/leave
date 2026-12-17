@@ -1,3 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><title>phone preview</title>
-<style>body{margin:0;background:#888;display:flex;gap:20px;padding:10px;align-items:flex-start}iframe{width:390px;height:780px;border:0;background:#fff;flex:none}</style></head>
-<body><iframe id="f" title="phone 390"></iframe><script>var q=new URLSearchParams(location.search);document.getElementById("f").src=(q.get("p")||"leave-c.html")+(location.hash||"");</script></body></html>
+<style>body{margin:0;background:#888;display:flex;gap:16px;padding:10px;align-items:flex-start;font:14px sans-serif}iframe{width:390px;height:780px;border:0;background:#fff;flex:none}#c{display:flex;flex-direction:column;gap:6px}#c button{padding:6px 10px}</style></head>
+<body><iframe id="f" title="phone 390"></iframe><div id="c"></div><script>
+var q=new URLSearchParams(location.search),f=document.getElementById("f");f.src=(q.get("p")||"leave-c.html");
+(q.get("v")||"home,person,new,track,print,report,sign,manage").split(",").forEach(function(v){var b=document.createElement("button");b.textContent="go "+v;b.onclick=function(){var w=f.contentWindow;if(w.go)w.go(v);else if(w.__go)w.__go(v)};document.getElementById("c").appendChild(b)});
+["scroll top","scroll 600","scroll 1200","scroll bottom"].forEach(function(t){var b=document.createElement("button");b.textContent=t;b.onclick=function(){var w=f.contentWindow,y=t=="scroll top"?0:t=="scroll bottom"?1e6:+t.split(" ")[1];w.scrollTo(0,y)};document.getElementById("c").appendChild(b)});
+</script></body></html>
