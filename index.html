@@ -286,6 +286,8 @@ dialog .ft{padding:12px 20px;border-top:1px solid var(--rule);display:flex;justi
 .sig>.fx{text-align:center;height:1.2em;line-height:1.2em;color:#0b2a8a;white-space:nowrap;overflow:hidden;
   background:radial-gradient(circle,#000 .2mm,transparent .29mm) 0 calc(100% - .22em)/1.1mm 1.1mm repeat-x}
 .sig>.sx{white-space:nowrap;line-height:1.2em}
+/* บรรทัดที่ 2 ของตำแหน่งรักษาราชการแทน: กึ่งกลางตรงกับชื่อ/ตำแหน่ง ถ้ายาวกว่าช่องให้ล้นออกเท่ากันสองข้าง (ไม่ย่อตัวอักษร) */
+.sig>.fx.wide{overflow:visible;display:flex;justify-content:center}
 /* "ขอแสดงความนับถือ" อยู่ในตารางเดียวกับลายมือชื่อ → กึ่งกลางตรงกับชื่อในวงเล็บพอดี */
 .sig>.sh{text-align:center;white-space:nowrap;line-height:1.2em}
 /* ลายเซ็นผู้ตรวจสอบ (ภาพ) วางคร่อมเส้นจุดเหมือนเซ็นปากกา */
@@ -1559,6 +1561,8 @@ document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches(".in
 
 /* ================= PRINT ================= */
 // ช่องกรอกในแบบพิมพ์: ไม่มีข้อมูล → "-" กึ่งกลาง (เส้นจุดทุกช่องจึงอยู่ระดับเดียวกัน) · w = ความกว้าง มม.
+// "เรียน" = ตำแหน่งผู้มีอำนาจตามกฎหมาย (เช่น หัวหน้าสำนักปลัดเทศบาล) ไม่ใช่ "...รักษาราชการแทน..." — ผู้รักษาราชการแทนปรากฏเฉพาะช่องลงนาม
+const rianOf=pos=>String(pos||"").replace(/^.*?รักษาราชการแทน\s*/,"");
 const F=(v,w,cls="")=>`<span class="f ${cls}"${w?` style="${/\bext\b/.test(cls)?"min-":""}width:${w}mm"`:""}>${v===""||v==null?"-":v}</span>`;
 const B=on=>`<span class="box ${on?"x":""}"></span>`;
 function dParts(s){if(!s)return["","",""];const d=pd(s);return[d.getDate(),MONTHS[d.getMonth()],be(d)]}
@@ -1567,7 +1571,7 @@ function sigBlock(name,pos,dateLine=true,suffix="",head="",posLine=true){
   const row=(lb,v,sx="")=>`<span class="lb">${lb}</span><span class="fx">${v}</span><span class="sx">${sx}</span>`;
   // ตำแหน่งผู้รักษาราชการแทนยาวเกินช่อง → แยก 2 บรรทัดแบบหนังสือราชการ ("ผอ.กองช่าง" / "รักษาราชการแทน ผอ.กองการประปา") ตัวอักษรไม่ต้องย่อ
   const m=posLine&&/^(.+?)\s+(รักษาราชการแทน\s*.+)$/.exec(pos||"");
-  const posRows=!posLine?"":m?row("(ตำแหน่ง)",m[1])+`<span class="fx" style="grid-column:1/-1">${m[2]}</span>`:row("(ตำแหน่ง)",pos);
+  const posRows=!posLine?"":m?row("(ตำแหน่ง)",m[1])+`<span class="lb"></span><span class="fx wide">${m[2]}</span><span class="sx"></span>`:row("(ตำแหน่ง)",pos);
   return `<div class="sig">${head?`<span></span><span class="sh">${head}</span><span></span>`:""}<span class="sgap"></span>${row("(ลงชื่อ)","",suffix)}${row("(",name,")")}${posRows}${dateLine?row("วันที่",""):""}</div>`;
 }
 /* ปรับสถิติวันลารายบุคคล (ผู้ดูแลสถิติวันลา) */
@@ -1623,7 +1627,7 @@ function renderPrint(){
   const last=L.filter(l=>l.pid===p.id&&["sick","biz","mat"].includes(l.t)&&l.st==="ok"&&l.from<x.from).sort((a,b)=>b.from.localeCompare(a.from))[0];
   const finPos=fin.r==="นายกเทศมนตรี"?NAYOK.pos:fin.r==="ปลัดเทศบาล"?PALAD.pos:fin.r;
   const head=`<div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
-   <div class="ln"><span>เรื่อง</span>${F(subj,71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l ext")}</div>`;
+   <div class="ln"><span>เรื่อง</span>${F(subj,71,"l")}</div><div class="ln"><span>เรียน</span>${F(rianOf(finPos),71,"l ext")}</div>`;
   const reasonTxt=x.reason||(x.t==="sick"?"ป่วย":x.t==="biz"?"ติดธุระส่วนตัว":"");
   const ngan=(p.ngan||"").replace(/^งาน/,""), fai=(p.fai||"").replace(/^ฝ่าย/,"");
   let body="";
@@ -1709,7 +1713,7 @@ function renderPrint(){
 // แบบพิมพ์ตายตัว 16pt: ข้อความยาวเกินช่อง → ย่อเฉพาะช่องนั้น · ผู้บังคับบัญชามากจนล้นแผ่น → ย่อเฉพาะส่วนลงนามด้านล่าง
 function fitSheet(){
   const sh=$("#sheet");if(!sh)return;
-  sh.querySelectorAll(".f,.sig>.fx:not(.hasimg)").forEach(f=>{f.style.fontSize="";let s=16;while(f.scrollWidth>f.clientWidth+1&&s>10){s-=.5;f.style.fontSize=s+"pt"}});
+  sh.querySelectorAll(".f,.sig>.fx:not(.hasimg):not(.wide)").forEach(f=>{f.style.fontSize="";let s=16;while(f.scrollWidth>f.clientWidth+1&&s>10){s-=.5;f.style.fontSize=s+"pt"}});
   const lo=sh.querySelector(".lower");let s=16;
   if(lo){lo.style.fontSize="";while(sh.scrollHeight>sh.clientHeight+1&&s>11){s-=.5;lo.style.fontSize=s+"pt"}}
   $("#fitNote").textContent=s<16?`ส่วนลงนามผู้บังคับบัญชาย่อเหลือ ${s}pt เพื่อให้พอดี A4 หน้าเดียว · เนื้อความ 16pt`:"ตัวอักษร 16pt · A4 หน้าเดียว";
@@ -1725,7 +1729,7 @@ function cancelSheet(c){
   const cmt=`<div class="cmt"></div><div class="cmt"></div>`;
   return `<h4>แบบใบขอยกเลิกวันลา</h4>
    <div class="ln" style="justify-content:flex-end"><span>(เขียนที่)</span>${F("เทศบาลเมืองอุทัยธานี",63)}</div><div class="ln" style="justify-content:flex-end"><span>วันที่</span>${F(dn,12)}<span>เดือน</span>${F(mn,31)}<span>พ.ศ.</span>${F(yn,17)}</div>
-   <div class="ln"><span>เรื่อง</span>${F("ขอยกเลิกวันลา",71,"l")}</div><div class="ln"><span>เรียน</span>${F(finPos,71,"l ext")}</div>
+   <div class="ln"><span>เรื่อง</span>${F("ขอยกเลิกวันลา",71,"l")}</div><div class="ln"><span>เรียน</span>${F(rianOf(finPos),71,"l ext")}</div>
    <div class="ln ind"><span>ตามที่ข้าพเจ้า</span>${F(p.name,"","grow")}<span>ตำแหน่ง</span>${F(posFull,"","grow")}</div>
    <div class="ln"><span>ระดับ</span>${F(p.lvl,40)}<span>สังกัด</span>${F([p.ngan,p.fai,p.div].filter(Boolean).join(" "),"","grow l")}</div>
    <div class="ln"><span>ได้รับอนุญาตให้ลา</span>${F(tn,34)}<span>ตั้งแต่วันที่</span>${F(a1,9)}<span>เดือน</span>${F(b1,24)}<span>พ.ศ.</span>${F(c1,"","grow")}</div>
