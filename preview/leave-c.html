@@ -795,6 +795,8 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
   #v-track table.t td:nth-child(9){order:9;width:100%;display:flex;flex-wrap:wrap;gap:8px;white-space:normal!important}
   #v-track table.t td[colspan]{width:100%;text-align:center;color:var(--muted)}
 }
+/* ไม่ให้ตารางกว้างดันกล่องจนล้นจอ (ตารางเลื่อนซ้ายขวาในกล่องแทน) */
+.split>*,.split2>*,.grid2>*{min-width:0}
 /* ทะเบียนรายบุคคล: จอแคบให้รายชื่ออยู่บน รายละเอียดอยู่ล่าง */
 @media (max-width:1000px){#v-person .split{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){#v-person .plist{max-height:300px}}
