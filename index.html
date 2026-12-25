@@ -476,10 +476,19 @@ body.locked #login{display:grid;grid-template-columns:1.05fr 1fr}
 .rep td.z{color:#999}
 .rep tr.g td{background:#f6f5ee;font-weight:700}
 .rep tfoot td{font-weight:700;background:#f1f1ec}
-.rep thead{display:table-header-group}.rep tr{break-inside:avoid;page-break-inside:avoid}
+.rep thead{display:table-header-group}.rep tfoot{display:table-row-group}.rep tr.g{break-after:avoid;page-break-after:avoid}.rep tr{break-inside:avoid;page-break-inside:avoid}
 .rep small{font-size:11.5pt;color:#333}
+.rep .rsub{border-top:1px dotted #777;margin-top:.8mm;font-weight:700;white-space:nowrap}
+.rep .nw{white-space:nowrap}.rep .ov{font-weight:700;color:#a11}
+.rep table.cal{table-layout:fixed;margin-bottom:3mm}
+.rep table.cal th,.rep table.cal td{padding:.3mm 0;text-align:center;font-size:12.5pt}
+.rep table.cal th:first-child,.rep table.cal td:first-child{width:52mm;text-align:left;padding:.3mm 1.5mm}
+.rep table.cal .sm{width:12mm}
+.rep table.cal .off{background:#dcdcd6}.rep table.cal .t-sick{background:#fbe3da}.rep table.cal .t-biz{background:#dfeafa}.rep table.cal .t-vac{background:#e2f0d9}.rep table.cal .t-mat{background:#fae0ea}.rep table.cal .t-ord{background:#f5e9cc}
+.rep table.cal{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rep .mh{font-weight:700;margin:2mm 0 1mm;break-after:avoid;page-break-after:avoid}
 .rep .rsig{margin-top:8mm;display:flex;justify-content:flex-end;text-align:center;break-inside:avoid}
-.rep .rfoot{font-size:11pt;color:#444;margin-top:2mm}
+.rep .rfoot{font-size:11pt;color:#444;margin-top:2mm;break-before:avoid;page-break-before:avoid}
 .rep-pick{max-height:300px;overflow:auto;border:1px solid var(--rule);border-radius:12px;padding:4px 0}
 .rep-pick label{display:flex;gap:10px;align-items:center;padding:6px 12px;cursor:pointer;border-bottom:1px solid #f1f2ec}
 .rep-pick label:hover{background:var(--green-50)}
@@ -959,6 +968,8 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
     <div class="field"><div class="seg" id="rQuick">
       <label><input type="radio" name="rQ" value="fy"><span>ปีงบประมาณนี้</span></label>
       <label><input type="radio" name="rQ" value="pfy"><span>ปีงบประมาณที่แล้ว</span></label>
+      <label><input type="radio" name="rQ" value="h1"><span>ครึ่งปีแรก (ต.ค.–มี.ค.)</span></label>
+      <label><input type="radio" name="rQ" value="h2"><span>ครึ่งปีหลัง (เม.ย.–ก.ย.)</span></label>
       <label><input type="radio" name="rQ" value="m"><span>เดือนนี้</span></label>
       <label><input type="radio" name="rQ" value="pm"><span>เดือนที่แล้ว</span></label>
       <label><input type="radio" name="rQ" value="cy"><span>ปี พ.ศ. นี้ (ม.ค.–ธ.ค.)</span></label></div></div>
@@ -982,8 +993,13 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
         <label><input type="radio" name="rSt" value="ok" checked><span>อนุญาตแล้ว</span></label>
         <label><input type="radio" name="rSt" value="wait"><span>อนุญาตแล้ว + รอผลอนุมัติ</span></label></div></div>
     </div>
+    <div class="field"><label>รูปแบบรายงาน</label><div class="seg">
+      <label><input type="radio" name="rLay" value="date" checked><span>วันที่ลาในตาราง</span></label>
+      <label><input type="radio" name="rLay" value="each"><span>แยกรายครั้ง</span></label>
+      <label><input type="radio" name="rLay" value="cal"><span>ตารางปฏิทิน</span></label>
+      <label><input type="radio" name="rLay" value="num"><span>เฉพาะจำนวน</span></label></div></div>
     <div class="field"><div class="seg">
-      <label><input type="checkbox" id="rDetail"><span>แสดงรายการลาแต่ละครั้ง</span></label>
+      <label><input type="checkbox" id="rEval" checked><span>รวมลาป่วย + ลากิจ (ประเมินเลื่อนขั้น)</span></label>
       <label id="rOnlyLb"><input type="checkbox" id="rOnly" checked><span>แสดงเฉพาะคนที่มีการลา</span></label></div></div>
     <div class="btns">
       <button class="btn pri" id="rPrint"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>พิมพ์ (A4 แนวนอน)</button>
@@ -2042,7 +2058,7 @@ const RTYPES=["sick","biz","vac","mat","ord"];
 function rpRange(k){
   const y=TODAY.getFullYear(),m=TODAY.getMonth(),fy=CUR_FY()-543;
   const ymd=(Y,M,D)=>iso(new Date(Y,M,D));
-  return {fy:[`${fy-1}-10-01`,`${fy}-09-30`],pfy:[`${fy-2}-10-01`,`${fy-1}-09-30`],
+  return {fy:[`${fy-1}-10-01`,`${fy}-09-30`],h1:[`${fy-1}-10-01`,`${fy}-03-31`],h2:[`${fy}-04-01`,`${fy}-09-30`],pfy:[`${fy-2}-10-01`,`${fy-1}-09-30`],
     m:[ymd(y,m,1),ymd(y,m+1,0)],pm:[ymd(y,m-1,1),ymd(y,m,0)],cy:[`${y}-01-01`,`${y}-12-31`]}[k];
 }
 function rpInit(){
@@ -2066,6 +2082,27 @@ function rpPickList(){
   $$("#rPickList input").forEach(i=>i.onchange=()=>{i.checked?RP.pick.add(+i.value):RP.pick.delete(+i.value);$("#rPickN").textContent=`เลือกแล้ว ${RP.pick.size} คน`;renderReport()});
   $("#rPickN").textContent=`เลือกแล้ว ${RP.pick.size} คน`;
 }
+// วันลาของใบลา x เฉพาะส่วนที่อยู่ในช่วง f–t
+const rpClip=(x,f,t)=>{const a=x.from>f?x.from:f,b=x.to<t?x.to:t;if(a>b)return 0;return a===x.from&&b===x.to?x.d:countDays(a,b,x.t,"full")};
+/* ลาป่วย + ลากิจ นับรวมกันเพื่อประเมินเลื่อนขั้น — ประกาศ ก.ท.จ.อุทัยธานี (ฉบับที่ 9) พ.ศ. 2558 ข้อ 226, 230 (9):
+   ครึ่งปีแรก 1 ต.ค.–31 มี.ค. · ครึ่งปีหลัง 1 เม.ย.–30 ก.ย. · ไม่เกิน 23 วัน นับเฉพาะวันทำการ
+   พนักงานจ้างตามภารกิจ: 23 วันต่อปีงบประมาณ (ตามที่ระบบใช้เตือนอยู่เดิม) · พนักงานจ้างทั่วไป: ไม่เทียบเกณฑ์ */
+const EVAL_MAX=23;
+function rpHalves(f,t){
+  const o=[];
+  for(let y=fyOf(f);y<=fyOf(t);y++){const g=y-543;
+    [["ครึ่งปีแรก",`${g-1}-10-01`,`${g}-03-31`],["ครึ่งปีหลัง",`${g}-04-01`,`${g}-09-30`]].forEach(([n,a,b])=>{
+      if(b<f||a>t)return;o.push({n:`${n} ${y}`,fy:y,a:a>f?a:f,b:b<t?b:t})})}
+  return o;
+}
+function rpEval(p,items,f,t){
+  const it=items.filter(i=>i.x.t==="sick"||i.x.t==="biz");
+  const h=rpHalves(f,t).map(H=>({...H,k:it.filter(i=>{const s=i.x.from>f?i.x.from:f;return s>=H.a&&s<=H.b}).length,d:it.reduce((a,i)=>a+rpClip(i.x,H.a,H.b),0)}));
+  let over=[];
+  if(p.type==="พนักงานจ้างตามภารกิจ")[...new Set(h.map(H=>H.fy))].forEach(y=>{if(h.filter(H=>H.fy===y).reduce((a,H)=>a+H.d,0)>EVAL_MAX)over.push("ปีงบ "+y)});
+  else if(p.type!=="พนักงานจ้างทั่วไป")over=h.filter(H=>H.d>EVAL_MAX).map(H=>H.n);
+  return {n:it.length,d:it.reduce((a,i)=>a+i.d,0),h,over};
+}
 // คำนวณรายงาน → {f,t,types,people:[{p,s:{k:{n,d}},tot:{n,d},items:[{x,d}]}],scopeTxt,stTxt}
 function rpData(){
   const f=$("#rFrom").value,t=$("#rTo").value;
@@ -2077,15 +2114,16 @@ function rpData(){
   if(scope==="me"){people=P.filter(p=>p.id===ME);scopeTxt=people[0]?people[0].name:""}
   else if(scope==="pick"){people=P.filter(p=>RP.pick.has(p.id));scopeTxt=`เลือกรายคน ${people.length} คน`}
   else{people=P.filter(p=>(!dv||p.div===dv)&&(!ty||p.type===ty));scopeTxt=[dv||"ทุกกอง/สำนัก",ty||"ทุกประเภทบุคลากร"].join(" · ")}
-  const inR=x=>{const a=x.from>f?x.from:f,b=x.to<t?x.to:t;if(a>b)return 0;return a===x.from&&b===x.to?x.d:countDays(a,b,x.t,"full")};
+  const inR=x=>rpClip(x,f,t);
+  const ev=$("#rEval").checked&&types.includes("sick")&&types.includes("biz");
   const rows=people.map(p=>{
     const items=L.filter(x=>x.pid===p.id&&types.includes(x.t)&&(x.st==="ok"||(withWait&&x.st==="wait"))).map(x=>({x,d:inR(x)})).filter(i=>i.d>0).sort((a,b)=>a.x.from.localeCompare(b.x.from));
     const s={};types.forEach(k=>s[k]={n:0,d:0});const tot={n:0,d:0};
     items.forEach(i=>{s[i.x.t].n++;s[i.x.t].d+=i.d;tot.n++;tot.d+=i.d});
-    return {p,s,tot,items};
+    return {p,s,tot,items,ev:ev&&f&&t&&t>=f?rpEval(p,items,f,t):null};
   });
   const only=scope==="grp"&&$("#rOnly").checked; // เลือกรายคน → แสดงทุกคนที่เลือก แม้ไม่มีการลา
-  return {f,t,types,scope,rows:only?rows.filter(r=>r.tot.n):rows,all:rows.length,scopeTxt,
+  return {f,t,types,scope,ev,lay:$("input[name=rLay]:checked").value,rows:only?rows.filter(r=>r.tot.n):rows,all:rows.length,scopeTxt,
     stTxt:withWait?"ใบลาที่อนุญาตแล้วและที่รอผลอนุมัติ":"เฉพาะใบลาที่อนุญาตแล้ว"};
 }
 function renderReport(){
@@ -2106,34 +2144,91 @@ function renderReport(){
   if(D.t<D.f){out.innerHTML=`<div class="alert err"><span>!</span><div>วันที่สิ้นสุดต้องไม่ก่อนวันที่เริ่ม</div></div>`;return}
   if(!D.types.length){out.innerHTML=`<div class="alert err"><span>!</span><div>เลือกประเภทการลาอย่างน้อย 1 ประเภท</div></div>`;return}
   if(D.scope==="pick"&&!RP.pick.size){out.innerHTML=`<div class="alert info"><span>ℹ</span><div>ติ๊กเลือกบุคลากรจากรายการด้านบนก่อน</div></div>`;return}
-  const v=n=>n?fmt(n):"–", cell=n=>`<td class="n${n?"":" z"}">${v(n)}</td>`;
   const sum={};D.types.forEach(k=>sum[k]={n:0,d:0});const gt={n:0,d:0};
   D.rows.forEach(r=>{D.types.forEach(k=>{sum[k].n+=r.s[k].n;sum[k].d+=r.s[k].d});gt.n+=r.tot.n;gt.d+=r.tot.d});
   const grouped=D.scope==="grp"&&!$("#rDiv").value;
   const divOrder=[...new Set(D.rows.map(r=>r.p.div))];
   const rows=grouped?[...D.rows].sort((a,b)=>divOrder.indexOf(a.p.div)-divOrder.indexOf(b.p.div)):D.rows;
-  let lastDiv=null,i=0;
-  const cols=3+D.types.length*2+2;
-  const body=rows.map(r=>{const p=r.p;let g="";
-    if(grouped&&p.div!==lastDiv){lastDiv=p.div;g=`<tr class="g"><td colspan="${cols}">${esc(p.div||"ไม่ระบุสังกัด")}</td></tr>`}
-    return g+`<tr><td class="n">${++i}</td><td>${esc(p.name)}</td><td>${esc(p.pos)}${p.lvl?esc(p.lvl.includes(" ")?` (${p.lvl})`:p.lvl):""}<br><small>${esc([p.fai,p.div].filter(Boolean).join(" · "))}</small></td>${D.types.map(k=>cell(r.s[k].n)+cell(r.s[k].d)).join("")}${cell(r.tot.n)}${cell(r.tot.d)}</tr>`}).join("");
-  let detail="";
-  if($("#rDetail").checked){
-    const dr=rows.filter(r=>r.items.length).map(r=>`<tr class="g"><td colspan="6">${esc(r.p.name)} — ${esc(r.p.pos)} · ลา ${r.tot.n} ครั้ง ${fmt(r.tot.d)} วัน</td></tr>`+r.items.map(({x,d})=>{
-      const note=[x.d!==d?`นับในช่วง ${fmt(d)} จากทั้งใบ ${fmt(x.d)} วัน`:"",x.src?`ประวัติเดิม (${esc(x.src)})`:"",x.late?`ยื่นย้อนหลัง ${x.late} วัน`:"",x.half&&x.half!=="full"?(x.half==="am"?"ครึ่งวันเช้า":"ครึ่งวันบ่าย"):""].filter(Boolean).join(" · ");
-      return `<tr><td>${esc(x.no||"")}</td><td>${TYPES[x.t].n}</td><td>${thFull(x.from)}${x.to!==x.from?` – ${thFull(x.to)}`:""}</td><td class="n">${fmt(d)}</td><td class="n">${x.st==="ok"?"อนุญาต":"รอผลอนุมัติ"}</td><td><small>${note}</small></td></tr>`}).join("")).join("");
-    detail=dr?`<div class="rh" style="margin-top:4mm"><b style="font-size:15pt">รายการลาแต่ละครั้ง</b></div><table><colgroup><col style="width:13%"><col style="width:13%"><col style="width:27%"><col style="width:6%"><col style="width:11%"><col></colgroup><thead><tr><th>เลขที่</th><th>ประเภท</th><th>วันที่ลา</th><th>วัน</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>${dr}</tbody></table>`:"";
-  }
+  const ge={n:0,d:0};if(D.ev)D.rows.forEach(r=>{ge.n+=r.ev.n;ge.d+=r.ev.d});
+  const main={date:rpDates,each:rpEach,cal:rpCal,num:rpNum}[D.lay](D,rows,grouped,sum,gt,ge);
+  const adj=D.ev?rows.flatMap(r=>[...new Set(rpHalves(D.f,D.t).map(h=>h.fy))].map(fy=>{const d=adjOf(r.p.id,"sick",fy).d+adjOf(r.p.id,"biz",fy).d;return d?`${esc(r.p.name)} ${d>0?"+":""}${fmt(d)} วัน (ปีงบ ${fy})`:""}).filter(Boolean)):[];
+  const evNote=D.ev?`<div class="rmeta"><b>ลาป่วย + ลากิจ</b> นับรวมกันเฉพาะวันทำการ เพื่อประเมินเลื่อนขั้นเงินเดือน เกณฑ์ไม่เกิน ${EVAL_MAX} วันในแต่ละครึ่งปี (ประกาศ ก.ท.จ.อุทัยธานี ฉบับที่ 9 พ.ศ. 2558 ข้อ 230 (9)) · พนักงานจ้างตามภารกิจเทียบทั้งปีงบประมาณ · ยอดนี้ยังไม่หักลาป่วยรักษาตัวนานและลาป่วยเพราะประสบอันตรายจากการปฏิบัติราชการ ซึ่งประกาศยกเว้นให้${adj.length?`<br><b>ยอดปรับสถิติที่ไม่มีใบลา ยังไม่รวมในรายงานนี้:</b> ${adj.join(" · ")}`:""}</div>`:"";
   const me=P.find(p=>p.id===ME)||{name:"",pos:""};
   out.innerHTML=`<div class="rh"><b>รายงานสรุปการลาของบุคลากร เทศบาลเมืองอุทัยธานี</b>ตั้งแต่วันที่ ${thFull(D.f)} ถึงวันที่ ${thFull(D.t)}</div>
     <div class="rmeta">บุคลากร: ${esc(D.scopeTxt)} · ${D.stTxt} · ${D.scope==="me"?"":`แสดง ${D.rows.length} คน${D.rows.length!==D.all?` (จาก ${D.all} คน ไม่แสดงคนที่ไม่มีการลา)`:""} · `}หน่วย: ครั้ง / วัน (ลาป่วย ลากิจ ลาพักผ่อน นับวันทำการ · ลาคลอดบุตร ลาอุปสมบท นับวันต่อเนื่อง)</div>
-    <table><thead><tr><th rowspan="2">ที่</th><th rowspan="2">ชื่อ-สกุล</th><th rowspan="2">ตำแหน่ง / สังกัด</th>${D.types.map(k=>`<th colspan="2">${TYPES[k].n}</th>`).join("")}<th colspan="2">รวม</th></tr>
-      <tr>${D.types.map(()=>"<th>ครั้ง</th><th>วัน</th>").join("")}<th>ครั้ง</th><th>วัน</th></tr></thead>
-      <tbody>${body||`<tr><td colspan="${cols}" class="n">ไม่มีการลาในช่วงวันที่นี้</td></tr>`}</tbody>
-      ${D.rows.length>1?`<tfoot><tr><td colspan="3" class="n">รวมทั้งหมด</td>${D.types.map(k=>cell(sum[k].n)+cell(sum[k].d)).join("")}${cell(gt.n)}${cell(gt.d)}</tr></tfoot>`:""}</table>
-    ${detail}
+    ${rows.length?main:`<p style="text-align:center">ไม่มีการลาในช่วงวันที่นี้</p>`}
+    ${evNote}
     ${ROLE==="checker"?`<div class="rsig"><div>ลงชื่อ ............................................ ผู้จัดทำ<br>(${esc(me.name)})<br>${esc(me.pos)}${esc(me.lvl||"")}</div></div>`:""}
     <div class="rfoot">พิมพ์จากระบบควบคุมวันลา เมื่อ ${fmtTime(new Date().toISOString())} · ผู้พิมพ์ ${esc(me.name)}</div>`;
+}
+/* ----- รูปแบบรายงาน 4 แบบ ----- */
+const rpCell=n=>`<td class="n${n?"":" z"}">${n?fmt(n):"–"}</td>`;
+const rpKW=(n,d)=>`${n} ครั้ง ${fmt(d)} วัน`;
+const rpPos=p=>esc(p.pos)+(p.lvl?esc(p.lvl.includes(" ")?` (${p.lvl})`:p.lvl):"");
+const rpHalfDay=x=>x.half&&x.half!=="full"?(x.half==="am"?"ครึ่งวันเช้า":"ครึ่งวันบ่าย"):"";
+const rpOver=e=>e.over.length?`<div class="ov">เกิน ${EVAL_MAX} วัน (${e.over.join(", ")})</div>`:"";
+const rpHalfTxt=(e,sep)=>e.h.length>1?e.h.map(H=>`${H.n}: ${rpKW(H.k,H.d)}`).join(sep):"";
+// แถวหัวกอง + แถวข้อมูล (cb คืน <tr> ของแต่ละคน)
+function rpRows(rows,grouped,cols,cb){let last=null;
+  return rows.map((r,i)=>{let g="";if(grouped&&r.p.div!==last){last=r.p.div;g=`<tr class="g"><td colspan="${cols}">${esc(r.p.div||"ไม่ระบุสังกัด")}</td></tr>`}return g+cb(r,i+1)}).join("")}
+// แบบ 1: วันที่ลาในตารางหลัก (ลาคลอด/ลาอุปสมบท แสดงคอลัมน์เมื่อมีคนลา)
+function rpDates(D,rows,grouped,sum,gt,ge){
+  const T=D.types.filter(k=>!["mat","ord"].includes(k)||sum[k].n), rest=D.ev?T.filter(k=>k!=="sick"&&k!=="biz"):T;
+  const cols=3+T.length+(D.ev?1:0);
+  const one=({x,d})=>{const nt=[rpHalfDay(x),x.d!==d?`นับในช่วง ${fmt(d)} จาก ${fmt(x.d)} วัน`:"",x.st==="wait"?"รอผลอนุมัติ":""].filter(Boolean).join(" · ");
+    return `<div><span class="nw">${range(x.from,x.to)}</span> (${fmt(d)})${nt?` <small>${nt}</small>`:""}</div>`};
+  const tc=(r,k)=>r.s[k].n?`<td>${r.items.filter(i=>i.x.t===k).map(one).join("")}<div class="rsub">${rpKW(r.s[k].n,r.s[k].d)}</div></td>`:`<td class="n z">–</td>`;
+  const ec=r=>`<td class="n${r.ev.n?"":" z"}">${r.ev.n?`<b>${rpKW(r.ev.n,r.ev.d)}</b>`:"–"}${r.ev.n&&r.ev.h.length>1?`<br><small>${rpHalfTxt(r.ev,"<br>")}</small>`:""}${rpOver(r.ev)}</td>`;
+  const S=(n,d)=>`<td class="n">${n?rpKW(n,d):"–"}</td>`;
+  const head=D.ev?`<tr><th rowspan="2" style="width:9mm">ที่</th><th rowspan="2" style="width:50mm">ชื่อ-สกุล / ตำแหน่ง</th><th colspan="3">ลาป่วยและลากิจ (รวมกันเพื่อประเมินเลื่อนขั้น)</th>${rest.map(k=>`<th rowspan="2">${TYPES[k].n}</th>`).join("")}<th rowspan="2" style="width:24mm">รวมทุกประเภท</th></tr><tr><th>${TYPES.sick.n}</th><th>${TYPES.biz.n}</th><th style="width:47mm">รวมป่วย + กิจ</th></tr>`
+    :`<tr><th style="width:9mm">ที่</th><th style="width:50mm">ชื่อ-สกุล / ตำแหน่ง</th>${T.map(k=>`<th>${TYPES[k].n}</th>`).join("")}<th style="width:24mm">รวมทุกประเภท</th></tr>`;
+  const body=rpRows(rows,grouped,cols,(r,i)=>`<tr><td class="n">${i}</td><td>${esc(r.p.name)}<br><small>${rpPos(r.p)}</small></td>${D.ev?tc(r,"sick")+tc(r,"biz")+ec(r):""}${rest.map(k=>tc(r,k)).join("")}<td class="n"><b>${r.tot.n} ครั้ง<br>${fmt(r.tot.d)} วัน</b></td></tr>`);
+  const foot=rows.length>1?`<tfoot><tr><td colspan="2" class="n">รวมทั้งหมด</td>${D.ev?S(sum.sick.n,sum.sick.d)+S(sum.biz.n,sum.biz.d)+S(ge.n,ge.d):""}${rest.map(k=>S(sum[k].n,sum[k].d)).join("")}<td class="n">${gt.n} ครั้ง<br>${fmt(gt.d)} วัน</td></tr></tfoot>`:"";
+  const hid=D.types.filter(k=>!T.includes(k)).map(k=>TYPES[k].n);
+  return `<table><thead>${head}</thead><tbody>${body}</tbody>${foot}</table><div class="rmeta">ตัวเลขในวงเล็บท้ายวันที่ = จำนวนวันลาที่นับ${hid.length?` · ไม่มีผู้ใช้สิทธิ${hid.join(" และ")}ในช่วงนี้`:""}</div>`;
+}
+// แบบ 2: แยกรายครั้ง จัดลาป่วย+ลากิจไว้ชุดเดียวกัน แล้วตามด้วยประเภทอื่น
+function rpEach(D,rows){
+  let i=0;
+  const line=({x,d},n)=>{const note=[x.d!==d?`นับในช่วง ${fmt(d)} จากทั้งใบ ${fmt(x.d)} วัน`:"",x.src?`ประวัติเดิม (${esc(x.src)})`:"",x.late?`ยื่นย้อนหลัง ${x.late} วัน`:"",rpHalfDay(x)].filter(Boolean).join(" · ");
+    return `<tr><td class="n">${n}</td><td>${esc(x.no||"")}</td><td>${TYPES[x.t].n}</td><td>${thFull(x.from)}${x.to!==x.from?` – ${thFull(x.to)}`:""}</td><td class="n">${fmt(d)}</td><td class="n">${x.st==="ok"?"อนุญาต":"รอผลอนุมัติ"}</td><td><small>${note}</small></td></tr>`};
+  const sub=(t,n,d,more="")=>`<tr><td colspan="4" style="text-align:right"><b>${t} ${n} ครั้ง</b></td><td class="n"><b>${fmt(d)}</b></td><td colspan="2">${more}</td></tr>`;
+  const body=rows.map(r=>{i++;let h=`<tr class="g"><td colspan="7">${i}. ${esc(r.p.name)} — ${rpPos(r.p)} · ${esc(r.p.div||"")}</td></tr>`;
+    if(!r.items.length)return h+`<tr><td colspan="7" class="n z">ไม่มีการลาในช่วงนี้</td></tr>`;
+    let n=0;const isE=i=>i.x.t==="sick"||i.x.t==="biz";
+    if(D.ev){const a=r.items.filter(isE),b=r.items.filter(i=>!isE(i));
+      if(a.length)h+=a.map(x=>line(x,++n)).join("")+sub("รวมลาป่วย + ลากิจ",r.ev.n,r.ev.d,`<small>${rpHalfTxt(r.ev," · ")}</small>${rpOver(r.ev)}`);
+      h+=b.map(x=>line(x,++n)).join("");
+    }else h+=r.items.map(x=>line(x,++n)).join("");
+    return h+sub("รวมทุกประเภท",r.tot.n,r.tot.d)}).join("");
+  return `<table><colgroup><col style="width:5%"><col style="width:12%"><col style="width:12%"><col style="width:27%"><col style="width:6%"><col style="width:11%"><col></colgroup><thead><tr><th>ที่</th><th>เลขที่</th><th>ประเภท</th><th>วันที่ลา</th><th>วัน</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+// แบบ 3: ตารางปฏิทิน เดือนละ 1 ตาราง (ช่วงหลายเดือน → แสดงเฉพาะเดือนและคนที่มีการลา)
+const RP_CH={sick:"ป",biz:"ก",vac:"พ",mat:"ค",ord:"บ"};
+function rpCal(D,rows,grouped){
+  const ms=[];for(let d=pd(D.f.slice(0,8)+"01");iso(d)<=D.t;d.setMonth(d.getMonth()+1))ms.push(new Date(d));
+  const off=s=>{const w=pd(s).getDay();return w===0||w===6||!!HOLI[s]};
+  const html=ms.map(m=>{
+    const y=m.getFullYear(),mo=m.getMonth(),nd=new Date(y,mo+1,0).getDate(),ds=[...Array(nd)].map((_,i)=>iso(new Date(y,mo,i+1)));
+    const a=ds[0]>D.f?ds[0]:D.f,b=ds[nd-1]<D.t?ds[nd-1]:D.t;
+    const rs=ms.length>1?rows.filter(r=>r.items.some(i=>rpClip(i.x,a,b)>0)):rows;
+    if(!rs.length)return "";
+    const cols=nd+(D.ev?3:2);
+    const body=rpRows(rs,grouped,cols,r=>{let e=0,t=0;r.items.forEach(({x})=>{const d=rpClip(x,a,b);t+=d;if(x.t==="sick"||x.t==="biz")e+=d});
+      return `<tr><td>${esc(r.p.name)}</td>${ds.map(s=>{const hit=s<a||s>b?[]:r.items.filter(({x})=>x.from<=s&&x.to>=s&&!(TYPES[x.t].work&&off(s)));
+        return hit.length?`<td class="t-${hit[0].x.t}"><b>${hit.map(({x})=>RP_CH[x.t]+(x.d===.5?"½":"")+(x.st==="wait"?"*":"")).join("<br>")}</b></td>`:`<td class="${off(s)?"off":""}"></td>`}).join("")}${D.ev?`<td>${e?fmt(e):"–"}</td>`:""}<td><b>${t?fmt(t):"–"}</b></td></tr>`});
+    return `<div class="mh">เดือน${MONTHS[mo]} ${y+543}</div><table class="cal"><thead><tr><th>ชื่อ-สกุล</th>${ds.map((s,i)=>`<th class="${off(s)?"off":""}">${i+1}</th>`).join("")}${D.ev?`<th class="sm">ป+ก</th>`:""}<th class="sm">รวม</th></tr></thead><tbody>${body}</tbody></table>`}).join("");
+  const ov=D.ev?rows.filter(r=>r.ev.over.length).map(r=>`${esc(r.p.name)} (${r.ev.over.join(", ")})`):[];
+  return `${html||`<p style="text-align:center">ไม่มีการลาในช่วงวันที่นี้</p>`}<div class="rmeta">${D.types.map(k=>`${RP_CH[k]} = ${TYPES[k].n}`).join(" · ")}${D.ev?" · ป+ก = วันลาป่วยรวมลากิจ":""} · ½ = ครึ่งวัน · * = รอผลอนุมัติ · ช่องเทา = วันหยุด</div>${ov.length?`<div class="rmeta ov">ลาป่วย + ลากิจ เกิน ${EVAL_MAX} วัน: ${ov.join(" · ")}</div>`:""}`;
+}
+// แบบ 4: เฉพาะจำนวนครั้ง/วัน (แบบเดิม) เพิ่มช่องรวมลาป่วย + ลากิจ
+function rpNum(D,rows,grouped,sum,gt,ge){
+  const T=D.types,cols=3+T.length*2+2+(D.ev?2:0);
+  const each=(cell,e)=>T.map(k=>cell(k)+(D.ev&&k==="biz"?e:"")).join("");
+  const body=rpRows(rows,grouped,cols,(r,i)=>`<tr><td class="n">${i}</td><td>${esc(r.p.name)}</td><td>${rpPos(r.p)}<br><small>${esc([r.p.fai,r.p.div].filter(Boolean).join(" · "))}</small></td>${each(k=>rpCell(r.s[k].n)+rpCell(r.s[k].d),D.ev?rpCell(r.ev.n)+`<td class="n"><b>${r.ev.d?fmt(r.ev.d):"–"}</b>${rpOver(r.ev)}</td>`:"")}${rpCell(r.tot.n)}${rpCell(r.tot.d)}</tr>`);
+  return `<table><thead><tr><th rowspan="2">ที่</th><th rowspan="2">ชื่อ-สกุล</th><th rowspan="2">ตำแหน่ง / สังกัด</th>${each(k=>`<th colspan="2">${TYPES[k].n}</th>`,`<th colspan="2">รวมป่วย + กิจ</th>`)}<th colspan="2">รวม</th></tr>
+      <tr>${each(()=>"<th>ครั้ง</th><th>วัน</th>","<th>ครั้ง</th><th>วัน</th>")}<th>ครั้ง</th><th>วัน</th></tr></thead><tbody>${body}</tbody>
+      ${rows.length>1?`<tfoot><tr><td colspan="3" class="n">รวมทั้งหมด</td>${each(k=>rpCell(sum[k].n)+rpCell(sum[k].d),rpCell(ge.n)+rpCell(ge.d))}${rpCell(gt.n)}${rpCell(gt.d)}</tr></tfoot>`:""}</table>`;
 }
 // ส่งออกเป็นไฟล์ CSV (UTF-8 มี BOM) — ดับเบิลคลิกเปิดใน Excel ได้ ภาษาไทยไม่เพี้ยน
 function rpCsv(){
@@ -2141,12 +2236,13 @@ function rpCsv(){
   if(!D.f||!D.t||D.t<D.f||!D.types.length){toast("ตรวจช่วงวันที่และประเภทการลาก่อนส่งออก");return}
   const q=v=>{const s=String(v??"");return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
   const n=x=>x?Number(fmt(x)):0;
+  const hv=rpHalves(D.f,D.t);
   const L2=[["รายงานสรุปการลาของบุคลากร เทศบาลเมืองอุทัยธานี"],[`ตั้งแต่วันที่ ${thFull(D.f)} ถึงวันที่ ${thFull(D.t)}`],[`บุคลากร: ${D.scopeTxt}`,D.stTxt],[],
-    ["ที่","ชื่อ-สกุล","ตำแหน่ง","ระดับ","ฝ่าย","กอง/สำนัก","ประเภทบุคลากร",...D.types.flatMap(k=>[TYPES[k].n+" (ครั้ง)",TYPES[k].n+" (วัน)"]),"รวม (ครั้ง)","รวม (วัน)"]];
-  D.rows.forEach((r,i)=>L2.push([i+1,r.p.name,r.p.pos,r.p.lvl||"",r.p.fai||"",r.p.div||"",r.p.type,...D.types.flatMap(k=>[r.s[k].n,n(r.s[k].d)]),r.tot.n,n(r.tot.d)]));
-  if($("#rDetail").checked){
-    L2.push([],["รายการลาแต่ละครั้ง"],["ชื่อ-สกุล","เลขที่","ประเภท","ตั้งแต่วันที่","ถึงวันที่","วันในช่วง","วันทั้งใบ","สถานะ"]);
-    D.rows.forEach(r=>r.items.forEach(({x,d})=>L2.push([r.p.name,x.no||"",TYPES[x.t].n,thFull(x.from),thFull(x.to),n(d),n(x.d),x.st==="ok"?"อนุญาต":"รอผลอนุมัติ"])));
+    ["ที่","ชื่อ-สกุล","ตำแหน่ง","ระดับ","ฝ่าย","กอง/สำนัก","ประเภทบุคลากร",...D.types.flatMap(k=>[TYPES[k].n+" (ครั้ง)",TYPES[k].n+" (วัน)",TYPES[k].n+" (วันที่ลา)"]),...(D.ev?["ลาป่วย+ลากิจ (ครั้ง)","ลาป่วย+ลากิจ (วัน)",...hv.map(h=>`ลาป่วย+ลากิจ ${h.n} (วัน)`),"เกินเกณฑ์ 23 วัน"]:[]),"รวม (ครั้ง)","รวม (วัน)"]];
+  D.rows.forEach((r,i)=>L2.push([i+1,r.p.name,r.p.pos,r.p.lvl||"",r.p.fai||"",r.p.div||"",r.p.type,...D.types.flatMap(k=>[r.s[k].n,n(r.s[k].d),r.items.filter(i=>i.x.t===k).map(({x,d})=>`${range(x.from,x.to)} (${fmt(d)})`).join(", ")]),...(D.ev?[r.ev.n,n(r.ev.d),...r.ev.h.map(h=>n(h.d)),r.ev.over.join(", ")]:[]),r.tot.n,n(r.tot.d)]));
+  {
+    L2.push([],["รายการลาแต่ละครั้ง"],["ชื่อ-สกุล","เลขที่","ประเภท","ตั้งแต่วันที่","ถึงวันที่","วันในช่วง","วันทั้งใบ","ครึ่งวัน","สถานะ"]);
+    D.rows.forEach(r=>r.items.forEach(({x,d})=>L2.push([r.p.name,x.no||"",TYPES[x.t].n,thFull(x.from),thFull(x.to),n(d),n(x.d),rpHalfDay(x),x.st==="ok"?"อนุญาต":"รอผลอนุมัติ"])));
   }
   const blob=new Blob(["﻿"+L2.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);
