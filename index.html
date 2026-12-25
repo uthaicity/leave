@@ -1206,16 +1206,54 @@ function applyData(d){
   $("#topToday").textContent=`วัน${DOW[TODAY.getDay()]}ที่ ${thFull(iso(TODAY))}`;
 }
 // เรียกคำสั่งที่เปลี่ยนข้อมูล → รีเฟรชทุกหน้าจอจากข้อมูลชุดใหม่
+// ส่งทีละคำสั่งตามลำดับ (กันผลที่กลับมาช้ากว่าทับข้อมูลใหม่กว่า)
+let ACT_Q=Promise.resolve();
+function enqueue(fn){const r=ACT_Q.then(fn);ACT_Q=r.catch(()=>{});return r}
+function act(action,payload){const tk=TOKEN;return enqueue(async()=>{
+  const r=await gs("apiAct",tk,action,{...(payload||{}),_delta:true});if(r.ok&&TOKEN===tk)await applyResult(r);return r})}
+// ผลตอบกลับ: part = เฉพาะใบลา/คำขอยกเลิก · data = ข้อมูลครบชุด
+async function applyResult(r){
+  if(r.data){applyData(r.data);return}
+  const d=r.part,known=new Set([...P.map(p=>p.id),...L.map(x=>x.pid)]);
+  // มีใบลาของคนที่หน้านี้ยังไม่รู้จัก (เพิ่งเพิ่มบุคลากรจากเครื่องอื่น) → ขอข้อมูลครบชุด
+  if(d.L.some(x=>!known.has(x.pid))){const f=await gs("apiResume",TOKEN).catch(()=>null);if(f&&f.ok){applyData(f.data);return}
+    d.L=d.L.filter(x=>known.has(x.pid));d.CX=d.CX.filter(c=>known.has(c.pid))}
+  TODAY=pd(d.today);L=d.L;CX=d.CX;
+}
 async function api(action,payload){
   busy(true);
   try{
-    const r=await gs("apiAct",TOKEN,action,payload||{});
+    const r=await act(action,payload);
     if(r.expired){toast(r.msg);forceLogout();return null}
     if(!r.ok){toast(r.msg||"บันทึกไม่สำเร็จ");return null}
-    applyData(r.data);refreshAll();toast(r.msg);return r;
+    refreshAll();toast(r.msg);return r;
   }catch(e){toast("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ลองใหม่อีกครั้ง");return null}
   finally{busy(false)}
 }
+/* บันทึกผลแบบไม่ล็อกหน้าจอ: แถวขึ้น "กำลังบันทึก…" จนเซิร์ฟเวอร์ยืนยัน จึงเปลี่ยนสถานะ
+   ไม่สำเร็จ → แถวกลับเป็นเดิมพร้อมข้อความแดง (ไม่แสดงว่าสำเร็จก่อนได้รับการยืนยัน) */
+const PEND=new Map(), FAILED=new Map();
+async function apiBg(action,payload){
+  const no=payload.no,tk=TOKEN;if(PEND.has(no))return null;
+  PEND.set(no,1);FAILED.delete(no);refreshLeaves();
+  let r=null,err="";
+  try{r=await act(action,payload);if(!r.ok)err=r.msg||"บันทึกไม่สำเร็จ"}
+  catch(e){err="ติดต่อเซิร์ฟเวอร์ไม่ได้ ยังไม่ยืนยันว่าบันทึกแล้ว — ลองใหม่อีกครั้ง"}
+  if(TOKEN===tk&&r&&r.expired){PEND.delete(no);toast(r.msg);forceLogout();return null}
+  // ไม่สำเร็จ → โหลดข้อมูลจริงมาแสดง (เผื่อบันทึกไปแล้วแต่คำตอบหาย หรือคนอื่นบันทึกไปก่อน)
+  if(err&&TOKEN===tk){await enqueue(async()=>{const f=await gs("apiResume",tk);if(f.ok&&TOKEN===tk)applyData(f.data)}).catch(()=>{});FAILED.set(no,err)}
+  PEND.delete(no);if(TOKEN!==tk)return null;
+  refreshLeaves();toast(err?`${no}: ${err}`:r.msg);return err?null:r;
+}
+// วาดเฉพาะส่วนที่แสดงใบลา — ไม่แตะฟอร์มที่ผู้ใช้อาจกำลังกรอกอยู่
+function refreshLeaves(){
+  if(ROLE==="checker"){renderHome();renderTrack();renderPList()}
+  renderPerson();
+  if(curView==="print")renderPrint();
+  if(curView==="report")renderReport();
+  renderCals();
+}
+addEventListener("beforeunload",e=>{if(PEND.size){e.preventDefault();e.returnValue=""}});
 function refreshAll(){
   fillPersonSelect();
   ["#fPerson","#hPerson"].forEach(s=>{const el=$(s);if(el&&!P.some(p=>String(p.id)===el.value)&&P[0])el.value=P[0].id});
@@ -1661,8 +1699,8 @@ function renderTrack(){
     const c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));const n=c.steps.length;const step=x.st==="wait"?x.step:n;
     const dots=c.steps.map((s,i)=>`<i class="${i<step?"done":i===step&&x.st==="wait"?"cur":""}" title="${s.r}"></i>`).join("");
     const typ=x.ref?`<span class="chip" style="background:#ececec;color:#555">ขอยกเลิก</span> <span class="note">${TYPES[o.t].n} · อ้างอิง ${x.ref}</span>`:`<span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span>${lateChip(x)}`;
-    return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${stOf(x)}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
-    <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${(x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x))?`<button class="btn gold sm" data-chk="${x.no}">ตรวจแล้ว</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`:""} ${x.ref?"":cxBtn(x)}</td></tr>`}).join("");
+    return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${PEND.has(x.no)?'<span class="st draft">กำลังบันทึก…</span>':stOf(x)}${FAILED.has(x.no)&&x.st==="wait"?`<div class="note" style="color:var(--error)">${esc(FAILED.get(x.no))}</div>`:""}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
+    <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${PEND.has(x.no)?"":(x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x))?`<button class="btn gold sm" data-chk="${x.no}">ตรวจแล้ว</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`:""} ${x.ref||PEND.has(x.no)?"":cxBtn(x)}</td></tr>`}).join("");
   $$("#tBody [data-ret]").forEach(b=>b.onclick=()=>returnLeave(b.dataset.ret));
   $$("#tBody [data-print]").forEach(b=>b.onclick=()=>{printNo=b.dataset.print;go("print")});
   $$("#tBody [data-res]").forEach(b=>b.onclick=()=>openRes(b.dataset.res));
@@ -1678,7 +1716,7 @@ let resNo=null;
 function openRes(no){resNo=no;const x=findAny(no),p=P.find(p=>p.id===x.pid),o=x.ref?L.find(l=>l.no===x.ref):x,c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));
   $("#dlgWho").innerHTML=`<b>${x.no}</b> · ${p.name}<br>${x.ref?`ขอยกเลิก${TYPES[o.t].n} (ใบลา ${x.ref})`:TYPES[x.t].n} ${range(x.from,x.to)} (${fmt(x.d)} วัน)`;$("#dlgBy").value=`${c.steps.at(-1).p} (${c.steps.at(-1).r})`;$("#dlgDate").value=iso(TODAY);$("#dlgNote").value="";$("#dlg").showModal()}
 $("#dlg").addEventListener("close",()=>{if($("#dlg").returnValue==="ok")
-  api("result",{no:resNo,st:document.querySelector("input[name=res]:checked").value,by:$("#dlgBy").value,date:$("#dlgDate").value,note:$("#dlgNote").value})});
+  apiBg("result",{no:resNo,st:document.querySelector("input[name=res]:checked").value,by:$("#dlgBy").value,date:$("#dlgDate").value,note:$("#dlgNote").value})});
 
 /* ================= ยกเลิกวันลา (ประกาศ ก.ท. ข้อ 9, 17, 29) =================
    ถอนใบลา      : ยังไม่ได้รับอนุญาต → ยกเลิกได้ทันที ไม่ต้องมีใบขอยกเลิก
