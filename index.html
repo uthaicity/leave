@@ -1476,7 +1476,7 @@ const snap=x=>JSON.stringify(["sick","biz","vac","mat"].map(k=>used(x.pid,k,x.no
 const isFresh=x=>x.st!=="wait"||!x.chkSnap||x.chkSnap===snap(x);
 const canPrint=x=>!!x.checkedBy&&isFresh(x);
 const lateChip=x=>x.late?` <span class="chip" style="background:#fdecea;color:#9b2c22" title="ยื่นใบลาหลังวันเริ่มลา — บันทึกถาวร แก้ไขไม่ได้">ยื่นย้อนหลัง ${x.late} วัน</span>`:"";
-const stOf=x=>x.st==="wait"&&x.step===0?'<span class="st wait">รอตรวจสอบ</span>':x.st==="returned"?'<span class="st no">ส่งคืนแก้ไข</span>':stHtml(x.st);
+const stOf=x=>x.st==="wait"&&x.step===0&&!x.ref?'<span class="st wait">รอตรวจสอบ</span>':x.st==="returned"?'<span class="st no">ส่งคืนแก้ไข</span>':stHtml(x.st);
 function qrSvg(text){try{const q=qrcode(0,"M");q.addData(unescape(encodeURIComponent(text)));q.make();return q.createSvgTag({cellSize:2,margin:0,scalable:true})}catch(e){return `<div style="border:1px dashed #999;height:100%;display:grid;place-items:center;font-size:8pt">QR</div>`}}
 
 /* ================= HOME ================= */
@@ -1492,7 +1492,8 @@ function renderHome(){
   $("#sumLeg").innerHTML=byT.map(([k,n])=>`<span><i style="background:var(--t-${k})"></i>${TYPES[k].n} ${n}</span>`).join("")||`<span>วันนี้ไม่มีผู้ลา</span>`;
   const pend=L.filter(x=>x.st==="wait");
   const toChk=L.filter(x=>x.st==="wait"&&x.step===0);
-  $("#kPend").textContent=pend.length; $("#pendBadge").textContent=toChk.length||pend.length;
+  const cxN=CX.filter(c=>c.st==="wait").length;
+  $("#kPend").textContent=pend.length; $("#pendBadge").textContent=toChk.length||pend.length+cxN;
   $("#pendBadge").title=toChk.length?`รอตรวจสอบ ${toChk.length} ฉบับ`:"";
   $("#bellN").textContent=toChk.length||"";
   $("#pendBadge").style.background=toChk.length?"var(--error)":"";$("#pendBadge").style.color=toChk.length?"#fff":"";
@@ -1508,6 +1509,7 @@ function renderHome(){
   const printedWait=L.filter(x=>x.st==="wait"&&x.checkedBy).length;
   if(tg23) al.push(["warn","⚠",`<b>พนักงานจ้างตามภารกิจ ${tg23} ราย</b> ลาป่วยรวมลากิจตั้งแต่ 20 วัน (เกณฑ์ 23 วัน มีผลต่อการเลื่อนค่าจ้าง)`]);
   if(printedWait) al.push(["info","ℹ",`<b>ใบลา ${printedWait} ฉบับ</b> ตรวจแล้ว ยังไม่ได้บันทึกผลการพิจารณา`]);
+  if(cxN) al.push(["warn","⚠",`<b>คำขอยกเลิกวันลา ${cxN} รายการ</b> ยังไม่ได้บันทึกผล — ยอดวันลายังนับใบลาเดิมอยู่ <button class="btn ghost sm" data-go="track">เปิดดู</button>`]);
   if(noStart) al.push(["err","!",`<b>ยังไม่มีวันบรรจุ / วันเริ่มจ้าง ${noStart} ราย</b> — แก้ได้ที่เมนูจัดการ › บุคลากร`]);
   if(mis) al.push(["err","!",`<b>ยังไม่ยืนยันอายุราชการ 10 ปี ${mis} ราย</b> — ระบบใช้เพดานสะสม 20 วันไปก่อน`]);
   $("#chkAlerts").innerHTML=al.map(([c,i,s])=>`<div class="alert ${c}"><span>${i}</span><div>${s}</div></div>`).join("")||`<p class="note">ไม่มีเรื่องต้องติดตาม</p>`;
@@ -1548,6 +1550,9 @@ function statCard(p,t){
   const aj=adjOf(p.id,t);
   const cnt=L.filter(x=>x.pid===p.id&&x.t===t&&x.st==="ok"&&fyOf(x.from)===CUR_FY()).length+aj.n;
   const pct=Math.min(100,u/q*100);
+  // ใบที่อนุญาตแล้วแต่ยังไม่ถึงวันลา (นับในยอดแล้ว) และวันที่รอยกเลิก (ยังนับอยู่จนกว่าจะบันทึกผล/ยืนยัน)
+  const fut=L.filter(x=>x.pid===p.id&&x.t===t&&x.st==="ok"&&fyOf(x.from)===CUR_FY()&&x.from>iso(TODAY));
+  const cxd=L.filter(x=>x.pid===p.id&&x.t===t&&x.st==="ok"&&fyOf(x.from)===CUR_FY()).reduce((a,x)=>a+Math.max(0,...CX.filter(c=>c.ref===x.no&&c.st==="wait").map(c=>c.d)),0);
   let extra=aj.d||aj.n||aj.note?`<div class="foot" style="margin-top:4px;color:var(--gold-ink)">รวมการปรับสถิติ ${aj.d>0?"+":""}${fmt(aj.d)} วัน · ${aj.n>0?"+":""}${aj.n} ครั้ง${aj.note?` — ${esc(aj.note)}`:""}</div>`:"";
   if(t==="vac"){
     extra += isEmp(p)?`<div class="vacbox">สิทธิปีนี้ <b>10</b> วันทำการ (พนักงานจ้างสะสมไม่ได้)</div>`
@@ -1562,8 +1567,8 @@ function statCard(p,t){
   return `<div class="card stat" style="--stripe:var(--t-${t})"><div class="top"><span class="ttl">${ty.n}</span><span class="chip ${ty.cls}">${cnt} ครั้ง</span></div>
    <div class="val">${fmt(u)} <small>/ ${q} วัน${t==="vac"?" · คงเหลือ "+fmt(q-u):""}</small></div>${extra}
    <div class="bar"><i class="${t==="vac"?"gold":pct>80?"red":""}" style="width:${pct}%"></i></div>
-   <div class="foot">${pe?`รออนุมัติอีก ${fmt(pe)} วัน · `:""}${t==="sick"?(isEmp(p)?"ลาป่วยเกิน 3 วัน ต้องมีใบรับรองแพทย์":"ลาป่วยตั้งแต่ 30 วันขึ้นไป ต้องมีใบรับรองแพทย์ (ไม่ถึง 30 วัน ผู้อนุญาตอาจสั่งให้แนบได้)"):t==="biz"?"ปีแรกที่บรรจุลาได้ 15 วัน":"ลาได้เมื่อได้รับอนุญาตแล้ว"}</div>
-   <div class="last">ครั้งสุดท้าย: ${last?`<b>${thFull(last.from)}</b>${last.to!==last.from?` ถึง <b>${thFull(last.to)}</b>`:""} · มีกำหนด ${fmt(last.d)} วัน`:"<span class='note'>ยังไม่เคยลาในปีนี้</span>"}</div></div>`;
+   <div class="foot">${cxd?`<b style="color:var(--warn)">รอยกเลิก ${fmt(cxd)} วัน (ยังนับอยู่ในยอด)</b><br>`:""}${pe?`รออนุมัติอีก ${fmt(pe)} วัน · `:""}${t==="sick"?(isEmp(p)?"ลาป่วยเกิน 3 วัน ต้องมีใบรับรองแพทย์":"ลาป่วยตั้งแต่ 30 วันขึ้นไป ต้องมีใบรับรองแพทย์ (ไม่ถึง 30 วัน ผู้อนุญาตอาจสั่งให้แนบได้)"):t==="biz"?"ปีแรกที่บรรจุลาได้ 15 วัน":"ลาได้เมื่อได้รับอนุญาตแล้ว"}</div>
+   <div class="last">ครั้งสุดท้าย: ${last?`<b>${thFull(last.from)}</b>${last.to!==last.from?` ถึง <b>${thFull(last.to)}</b>`:""} · มีกำหนด ${fmt(last.d)} วัน`:`<span class='note'>${fut.length?"ยังไม่มีใบที่ถึงวันลา":"ยังไม่เคยลา"}</span>`}${fut.length?`<br>ลาล่วงหน้า: ${fut.length} ครั้ง ${fmt(fut.reduce((a,x)=>a+x.d,0))} วัน (นับในยอดแล้ว)`:""}</div></div>`;
 }
 function svc(s){const a=pd(s);let y=TODAY.getFullYear()-a.getFullYear(),m=TODAY.getMonth()-a.getMonth();if(TODAY.getDate()<a.getDate())m--;if(m<0){y--;m+=12}return y?`${y} ปี${m?` ${m} เดือน`:""}`:`${m} เดือน`}
 const daysAgo=s=>Math.round((TODAY-pd(s))/864e5);
@@ -1617,10 +1622,18 @@ const cxPending=no=>CX.some(c=>c.ref===no&&c.st==="wait");
 function cxBtn(x){
   if(x.src||x.ref) return "";
   if(x.st==="wait") return `<button class="btn ghost sm" data-cx="${x.no}">ถอนใบลา</button>`;
-  if(x.st==="ok"&&x.to>=iso(TODAY)&&!cxPending(x.no)) return `<button class="btn ghost sm" data-cx="${x.no}">ขอยกเลิก</button>`;
-  return "";
+  if(x.st!=="ok") return "";
+  return (x.to>=iso(TODAY)&&!cxPending(x.no)?`<button class="btn ghost sm" data-cx="${x.no}">ขอยกเลิก</button> `:"")
+    +(ROLE==="checker"&&x.pid!==ME&&fyOf(x.from)>=CUR_FY()?`<button class="btn ghost sm" data-void="${x.no}" title="เจ้าหน้าที่ลงใบลานี้ผิด — ยกเลิกรายการและคืนยอดวันลา">บันทึกผิด</button>`:"");
 }
-const cxNote=x=>(cxPending(x.no)?`<div class="note" style="color:var(--warn)">มีคำขอยกเลิกรออนุมัติ</div>`:"")+(x.cxNote?`<div class="note">${x.cxNote}</div>`:"");
+const cxNote=x=>(cxPending(x.no)?`<div class="note" style="color:var(--warn)">มีคำขอยกเลิกรออนุมัติ</div>`:"")+(x.cxNote?`<div class="note">${esc(x.cxNote)}</div>`:"");
+/* แก้รายการบันทึกผิด: ผู้ตรวจสอบใส่เหตุผล → ใบลาเป็น "ยกเลิกแล้ว" และคืนยอดทันที (ไม่ลบประวัติ) */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest&&e.target.closest("[data-void]");if(!b)return;
+  const x=L.find(l=>l.no===b.dataset.void);if(!x)return;
+  const r=await ask(`บันทึกผิด: ยกเลิก ${x.no} · ${P.find(p=>p.id===x.pid).name} · ${TYPES[x.t].n} ${range(x.from,x.to)} และคืนยอด ${fmt(x.d)} วันทันที`,"เหตุผล เช่น ลงใบลาผิดคน / ลงซ้ำ");
+  if(r)api("void",{no:x.no,reason:r});
+});
 $("#q").oninput=renderPList;
 $("#btnNewFor").onclick=()=>{$("#fPerson").value=curPid;onPerson();go("new")};
 
@@ -1640,6 +1653,13 @@ function onPerson(){
   $$("input[name=lt]").forEach(r=>r.onchange=calc);
   calc();
 }
+// ใบลาเดิมที่วันซ้ำกัน (รอผลหรืออนุญาตแล้ว) — ครึ่งเช้ากับครึ่งบ่ายของวันเดียวกันไม่ถือว่าซ้ำ
+const ovTxt=x=>`${x.no} ${TYPES[x.t].n} ${range(x.from,x.to)} (${fmt(x.d)} วัน)`;
+function overlaps(pid,from,to,half){
+  if(!from||!to||to<from)return [];
+  const hv=(h,a,b)=>a===b&&(h==="am"||h==="pm")?h:"";
+  return L.filter(x=>x.pid===pid&&(x.st==="ok"||x.st==="wait")&&x.from<=to&&x.to>=from&&!(hv(half,from,to)&&hv(x.half,x.from,x.to)&&half!==x.half));
+}
 function calc(){
   const p=P.find(p=>p.id===+$("#fPerson").value);
   const t=$("input[name=lt]:checked").value, half=$("input[name=half]:checked").value;
@@ -1654,6 +1674,8 @@ function calc(){
   if(ROLE==="checker"&&p.id===ME) m.push(["warn","เป็นใบลาของท่านเอง — ช่องผู้ตรวจสอบจะเว้นว่างไว้ ให้ผู้ตรวจสอบคนอื่นในงานการเจ้าหน้าที่ตรวจและลงนาม"]);
   const hol=[];if(from&&to)for(let x=pd(from);x<=pd(to);x.setDate(x.getDate()+1)){if(HOLI[iso(x)])hol.push(`${thShort(iso(x))} ${HOLI[iso(x)]}`)}
   if(hol.length&&TYPES[t].work) m.push(["info",`ไม่นับวันหยุดราชการ: ${hol.join(", ")}`]);
+  const dup=overlaps(p.id,from,to,half);
+  if(dup.length) m.push(["err",`วันลาซ้ำกับใบที่มีอยู่แล้ว: ${dup.map(ovTxt).join(", ")} — ตรวจสอบก่อนบันทึก`]);
   if(u+d>q) m.push(["err",`เกินสิทธิ — ${TYPES[t].n} ได้ไม่เกิน ${q} วัน (ใช้ไปแล้ว ${fmt(u)} วัน)`]);
   else if(d) m.push(["ok",`อยู่ในสิทธิ — คงเหลือหลังลาครั้งนี้ ${fmt(q-u-d)} วัน`]);
   // เกณฑ์ใบรับรองแพทย์นับวันต่อเนื่องรวมวันหยุด และรวมใบลาป่วยที่ต่อเนื่องกัน (ข้อ 9, 16)
@@ -1695,6 +1717,8 @@ async function saveDraft(andPrint){
   const LATE_MAX=SETTINGS.LATE_MAX; // ผู้ลายื่นย้อนหลังเองได้ไม่เกิน (วัน) — เกินนี้ให้ผู้ตรวจสอบบันทึกแทน
   if(ROLE==="user"&&late>LATE_MAX){toast(`ยื่นย้อนหลัง ${late} วัน เกิน ${LATE_MAX} วัน — ยื่นเองไม่ได้ กรุณาติดต่องานการเจ้าหน้าที่ให้บันทึกแทนพร้อมเหตุผล`);return}
   if(late&&(draft.t!=="sick"||late>LATE_MAX)&&!(draft.reason||"").trim()){toast(`ยื่นย้อนหลัง ${late} วัน — ต้องระบุเหตุผลความจำเป็นในช่อง "เนื่องจาก" ก่อนยื่น`);$("#fReason").focus();return}
+  const dup=overlaps(draft.pid,draft.from,draft.to,draft.half);
+  if(dup.length&&!confirm(`วันลาซ้ำกับใบที่มีอยู่แล้ว\n${dup.map(ovTxt).join("\n")}\n\nต้องการบันทึกใบใหม่อีกใบหรือไม่?`))return;
   // เซิร์ฟเวอร์ออกเลขที่ ตรวจสิทธิซ้ำ และ (ถ้าเจ้าหน้าที่บันทึกให้ผู้อื่น) ตรวจในตัว
   const r=await api("submit",{pid:draft.pid,t:draft.t,from:draft.from,to:draft.to,half:draft.half,reason:draft.reason,addr:draft.addr,tel:draft.tel});
   if(!r)return;
@@ -1710,18 +1734,23 @@ $("#btnSavePrint").onclick=()=>saveDraft(true);
 let tf="all";
 const findAny=no=>L.find(l=>l.no===no)||CX.find(c=>c.no===no);
 function renderTrack(){
-  const rows=[...L.filter(x=>!x.src),...CX.filter(c=>c.kind!=="recall")].filter(x=>tf==="all"||x.st===tf).sort((a,b)=>b.no.localeCompare(a.no));
+  const rows=[...L.filter(x=>!x.src),...CX.filter(c=>c.kind!=="recall")].filter(x=>tf==="all"||x.st===tf)
+    .sort((a,b)=>(b.ref||b.no).localeCompare(a.ref||a.no)||(b.ref?1:0)-(a.ref?1:0)||b.no.localeCompare(a.no)); // คำขอยกเลิก/แก้ไข อยู่เหนือใบลาที่อ้างอิง
   $("#tBody").innerHTML=rows.map(x=>{const p=P.find(p=>p.id===x.pid);const o=x.ref?L.find(l=>l.no===x.ref):x;
-    const c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));const n=c.steps.length;const step=x.st==="wait"?x.step:n;
+    if(x.kind==="void")return voidRow(x,p);
+    const c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));const n=c.steps.length;const step=x.st==="wait"?(x.ref?Math.max(1,x.step):x.step):n; // ใบขอยกเลิกไม่มีขั้นตรวจสอบ → รอบันทึกผลได้เลย
     const dots=c.steps.map((s,i)=>`<i class="${i<step?"done":i===step&&x.st==="wait"?"cur":""}" title="${s.r}"></i>`).join("");
     const typ=x.ref?`<span class="chip" style="background:#ececec;color:#555">ขอยกเลิก</span> <span class="note">${TYPES[o.t].n} · อ้างอิง ${x.ref}</span>`:`<span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span>${lateChip(x)}`;
     return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${PEND.has(x.no)?'<span class="st draft">กำลังบันทึก…</span>':stOf(x)}${FAILED.has(x.no)&&x.st==="wait"?`<div class="note" style="color:var(--error)">${esc(FAILED.get(x.no))}</div>`:""}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
-    <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${PEND.has(x.no)?"":(x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x))?`<button class="btn gold sm" data-chk="${x.no}">ตรวจแล้ว</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`:""} ${x.ref||PEND.has(x.no)?"":cxBtn(x)}</td></tr>`}).join("");
+    <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${PEND.has(x.no)?"":!x.ref&&((x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x)))?`<button class="btn gold sm" data-chk="${x.no}">ตรวจแล้ว</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`:""} ${x.ref||PEND.has(x.no)?"":cxBtn(x)}</td></tr>`}).join("");
   $$("#tBody [data-ret]").forEach(b=>b.onclick=()=>returnLeave(b.dataset.ret));
   $$("#tBody [data-print]").forEach(b=>b.onclick=()=>{printNo=b.dataset.print;go("print")});
   $$("#tBody [data-res]").forEach(b=>b.onclick=()=>openRes(b.dataset.res));
   $$("#tBody [data-cx]").forEach(b=>b.onclick=()=>openCx(b.dataset.cx));
   $$("#tBody [data-chk]").forEach(b=>b.onclick=()=>checkLeave(b.dataset.chk));
+}
+function voidRow(x,p){
+  return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td><span class="chip" style="background:#fdecea;color:#9b2c22">บันทึกผิด</span> <span class="note">${TYPES[x.t].n} · อ้างอิง ${x.ref}</span></td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>-</td><td><div class="note">แก้โดย ${esc(x.resBy)}<br>เหตุผล: ${esc(x.reason)}</div></td><td><span class="st ok">แก้ไขแล้ว</span></td><td></td></tr>`;
 }
 function checkLeave(no){const x=findAny(no);
   if(x.pid===ME){toast("ห้ามตรวจใบลาของตัวเอง — ให้ผู้ตรวจสอบคนอื่นเป็นผู้ตรวจ");return}
@@ -1859,7 +1888,7 @@ function renderPrint(){
   if(SIGS===null)loadSigs().then(()=>{if(curView==="print")renderPrint()});
   // ฟอนต์มาถึงหลังวาดครั้งแรก → วัดขนาดใหม่ให้พอดี A4 ด้วยฟอนต์จริง
   if(!loadPrintFont.p)loadPrintFont().then(()=>{if(curView==="print"&&$("#sheet .ln"))fitSheet()});
-  const opts=[...L.filter(x=>!x.src&&x.st!=="cancel"),...CX.filter(c=>c.kind!=="recall")].filter(x=>ROLE!=="user"||x.pid===ME).sort((a,b)=>b.no.localeCompare(a.no));
+  const opts=[...L.filter(x=>!x.src&&x.st!=="cancel"),...CX.filter(c=>c.kind!=="recall"&&c.kind!=="void"&&c.st!=="cancel")].filter(x=>ROLE!=="user"||x.pid===ME).sort((a,b)=>b.no.localeCompare(a.no));
   if(!opts.length){$("#pSel").innerHTML="";$("#sheet").innerHTML=`<p class="note" style="padding:20mm;text-align:center">ยังไม่มีใบลาให้พิมพ์</p>`;$("#printLock").innerHTML="";$$("#v-print .printbar .btn").forEach(b=>b.disabled=true);return}
   if(!printNo||!opts.some(x=>x.no===printNo)) printNo=(opts.find(x=>x.st==="wait")||opts[0]).no;
   $("#pSel").innerHTML=opts.map(x=>{const p=P.find(p=>p.id===x.pid);return `<option value="${x.no}" ${x.no===printNo?"selected":""}>${x.no} · ${p.name} · ${x.ref?"ขอยกเลิก"+TYPES[x.t].n:TYPES[x.t].n} ${range(x.from,x.to)}</option>`}).join("");
