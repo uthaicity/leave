@@ -538,6 +538,11 @@ main .wrap{max-width:1280px}
 /* รายการผู้ลา — แถบสีซ้ายตามประเภท */
 .ilist{display:flex;flex-direction:column;gap:8px}
 .item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-left:4px solid var(--stripe);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow-sm)}
+.namelk{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+.namelk:hover,.namelk:focus-visible{color:var(--green-800);text-decoration:underline;outline:none}
+.item.go{cursor:pointer;transition:background .15s,box-shadow .15s}
+.item.go:hover,.item.go:focus-visible{background:#f6faf6;box-shadow:var(--shadow-md,0 4px 14px rgba(0,0,0,.1));outline:none}
+.item.go:hover .it-t,.item.go:focus-visible .it-t{text-decoration:underline}
 .item .end{text-align:right}
 .it-t{font-weight:600;line-height:1.35}.it-m{font-size:.84rem;color:var(--muted)}
 .pill{display:inline-block;font-size:.75rem;padding:1px 9px;border-radius:999px;white-space:nowrap;font-weight:600}
@@ -876,7 +881,7 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
 <!-- ============ PERSON ============ -->
 <section class="view" id="v-person">
   <div class="pagehead"><div><h2>ทะเบียนวันลารายบุคคล</h2><p>สถิติการลา วันลาพักผ่อนสะสม และการลาครั้งสุดท้าย ในปีงบประมาณ <span class="fyLbl">2570</span></p><div class="goldrule"></div></div>
-    <div class="btns"><button class="btn ghost" id="btnNewFor">+ บันทึกใบลาให้คนนี้</button></div></div>
+    <div class="btns"><button class="btn ghost" id="btnRepFor">รายงานการลา</button><button class="btn ghost" id="btnNewFor">+ บันทึกใบลาให้คนนี้</button></div></div>
   <div class="split">
     <div class="card"><div class="bd">
       <div class="search"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="ค้นหาชื่อ ตำแหน่ง หรือกอง"></div>
@@ -1210,8 +1215,11 @@ function gs(fn,...args){
     .catch(e=>{throw e instanceof TypeError?new Error("เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่"):e});
   return new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args)})}
 function busy(on){$("#busy").classList.toggle("on",!!on)}
+// ใบที่ถูกยกเลิกทีละวันจนหมด (ข้อมูลก่อนเวอร์ชัน 27) มีวันสิ้นสุดก่อนวันเริ่ม → แสดงวันที่เดิมจากคำขอยกเลิก
+const fixL=(l,cx)=>l.map(x=>{if(x.st!=="cancel"||x.to>=x.from)return x;
+  const c=cx.find(k=>k.ref===x.no&&k.st==="ok"&&k.origFrom&&k.origTo);return c?{...x,from:c.origFrom,to:c.origTo,d:c.origD}:x});
 function applyData(d){
-  TODAY=pd(d.today);P=d.P;L=d.L;CX=d.CX;HOLI=d.HOLI||{};ORG=d.ORG||{};DIVHEAD=d.DIVHEAD||{};DIVBASE=d.DIVBASE||null;ACT=d.ACT||[];
+  TODAY=pd(d.today);P=d.P;L=fixL(d.L,d.CX);CX=d.CX;HOLI=d.HOLI||{};ORG=d.ORG||{};DIVHEAD=d.DIVHEAD||{};DIVBASE=d.DIVBASE||null;ACT=d.ACT||[];
   if(d.PALAD)PALAD=d.PALAD;if(d.NAYOK)NAYOK=d.NAYOK;SETTINGS=d.settings||SETTINGS;STAFF_TOTAL=d.staffTotal||P.length;
   ME=d.me;ACCT_ROLE=d.role;MUST_CHANGE=!!d.mustChange;
   ADJ=d.ADJ||[];STATS_ADMIN=!!d.statsAdmin;
@@ -1234,7 +1242,7 @@ async function applyResult(r){
   // มีใบลาของคนที่หน้านี้ยังไม่รู้จัก (เพิ่งเพิ่มบุคลากรจากเครื่องอื่น) → ขอข้อมูลครบชุด
   if(d.L.some(x=>!known.has(x.pid))){const f=await gs("apiResume",TOKEN).catch(()=>null);if(f&&f.ok){applyData(f.data);return}
     d.L=d.L.filter(x=>known.has(x.pid));d.CX=d.CX.filter(c=>known.has(c.pid))}
-  TODAY=pd(d.today);L=d.L;CX=d.CX;
+  TODAY=pd(d.today);L=fixL(d.L,d.CX);CX=d.CX;
 }
 async function api(action,payload){
   busy(true);
@@ -1498,7 +1506,7 @@ function renderHome(){
   $("#bellN").textContent=toChk.length||"";
   $("#pendBadge").style.background=toChk.length?"var(--error)":"";$("#pendBadge").style.color=toChk.length?"#fff":"";
   $("#chkCount").textContent=toChk.length;
-  $("#chkList").innerHTML=toChk.map(x=>{const p=P.find(q=>q.id===x.pid);return `<li><div class="av2">${avatar(p)}</div><div><div class="who">${p.name}</div><div class="meta">${x.no} · ${TYPES[x.t].n} ${range(x.from,x.to)} (${fmt(x.d)} วัน) · ยื่นเมื่อ ${x.subAt?fmtTime(x.subAt):"-"}${lateChip(x)}</div></div><div class="end"><button class="btn gold sm" data-go="track">ตรวจ</button></div></li>`}).join("")||`<li class="meta">ไม่มีใบลารอตรวจสอบ</li>`;
+  $("#chkList").innerHTML=toChk.map(x=>{const p=P.find(q=>q.id===x.pid);return `<li><div class="av2">${avatar(p)}</div><div><div class="who">${nameLk(p)}</div><div class="meta">${x.no} · ${TYPES[x.t].n} ${range(x.from,x.to)} (${fmt(x.d)} วัน) · ยื่นเมื่อ ${x.subAt?fmtTime(x.subAt):"-"}${lateChip(x)}</div></div><div class="end"><button class="btn gold sm" data-go="track">ตรวจ</button></div></li>`}).join("")||`<li class="meta">ไม่มีใบลารอตรวจสอบ</li>`;
   $("#kMonth").textContent=L.filter(x=>x.st!=="cancel"&&x.from.startsWith(t.slice(0,7))).length;
   $("#kStaff").textContent=STAFF_TOTAL;
   // แจ้งเตือนสำหรับผู้ตรวจสอบ (คำนวณจากข้อมูลจริง)
@@ -1514,7 +1522,7 @@ function renderHome(){
   if(mis) al.push(["err","!",`<b>ยังไม่ยืนยันอายุราชการ 10 ปี ${mis} ราย</b> — ระบบใช้เพดานสะสม 20 วันไปก่อน`]);
   $("#chkAlerts").innerHTML=al.map(([c,i,s])=>`<div class="alert ${c}"><span>${i}</span><div>${s}</div></div>`).join("")||`<p class="note">ไม่มีเรื่องต้องติดตาม</p>`;
   renderWeek();
-  $("#pendList").innerHTML=pend.slice(0,4).map(x=>{const p=P.find(p=>p.id===x.pid);const c=chainFor(p,x.t,x.d,atOf(x));const cur=c.steps[Math.min(x.step,c.steps.length-1)];return `<li><div><div class="who">${p.name}</div><div class="meta">${TYPES[x.t].n} ${range(x.from,x.to)} · อยู่ที่ ${cur.r}</div></div><div class="end"><span class="st wait">รอผล</span></div></li>`}).join("");
+  $("#pendList").innerHTML=pend.slice(0,4).map(x=>{const p=P.find(p=>p.id===x.pid);const c=chainFor(p,x.t,x.d,atOf(x));const cur=c.steps[Math.min(x.step,c.steps.length-1)];return `<li><div><div class="who">${nameLk(p)}</div><div class="meta">${TYPES[x.t].n} ${range(x.from,x.to)} · อยู่ที่ ${cur.r}</div></div><div class="end"><span class="st wait">รอผล</span></div></li>`}).join("");
 }
 
 // รายชื่อผู้ลา: แท็บ วันนี้ / สัปดาห์นี้ / ล่วงหน้า + กรองตามกอง (แถบสีซ้ายตามประเภทการลา)
@@ -1531,9 +1539,19 @@ function renderWeek(){
   $$("#wTabs button").forEach(btn=>{const k=btn.dataset.w;btn.setAttribute("aria-selected",k===wTab);btn.querySelector(".n").textContent=sets[k].length});
   const rows=sets[wTab].sort((x,y)=>x.from.localeCompare(y.from)).slice(0,60);
   $("#weekTxt").textContent=range(a,b);
-  $("#weekList").innerHTML=rows.map(x=>{const p=pm[x.pid];return `<div class="item" style="--stripe:var(--t-${x.t})"><div class="av2">${avatar(p)}</div><div><div class="it-t">${p.name}</div><div class="it-m">${p.pos} · ${p.div}</div></div><div class="end"><span class="pill t">${TYPES[x.t].n}</span><div class="it-m">${range(x.from,x.to)} · ${fmt(x.d)} วัน${x.st==="wait"?" · รอผล":""}</div></div></div>`}).join("")||`<div class="empty-s">${wTab==="today"?"วันนี้ไม่มีผู้ลา":wTab==="week"?"ไม่มีผู้ลาในสัปดาห์นี้":"ไม่มีใบลาล่วงหน้า"}</div>`;
+  // กดรายชื่อ → เปิดทะเบียนวันลารายบุคคลของคนนั้น (ผู้ตรวจสอบกดได้ทุกคน · ผู้ใช้ทั่วไปกดได้เฉพาะของตัวเอง)
+  const canOpen=x=>ROLE!=="user"||x.pid===ME;
+  $("#weekList").innerHTML=rows.map(x=>{const p=pm[x.pid],o=canOpen(x);return `<div class="item${o?" go":""}" style="--stripe:var(--t-${x.t})"${o?` data-pid="${x.pid}" role="button" tabindex="0" title="เปิดทะเบียนวันลาของ ${esc(p.name)}"`:""}><div class="av2">${avatar(p)}</div><div><div class="it-t">${p.name}</div><div class="it-m">${p.pos} · ${p.div}</div></div><div class="end"><span class="pill t">${TYPES[x.t].n}</span><div class="it-m">${range(x.from,x.to)} · ${fmt(x.d)} วัน${x.st==="wait"?" · รอผล":""}</div></div></div>`}).join("")||`<div class="empty-s">${wTab==="today"?"วันนี้ไม่มีผู้ลา":wTab==="week"?"ไม่มีผู้ลาในสัปดาห์นี้":"ไม่มีใบลาล่วงหน้า"}</div>`;
 }
 $$("#wTabs button").forEach(b=>b.onclick=()=>{wTab=b.dataset.w;renderWeek()});
+// ชื่อผู้ลาที่กดได้ → ทะเบียนวันลารายบุคคลของคนนั้น
+const nameLk=p=>`<button type="button" class="namelk" data-person="${p.id}" title="เปิดทะเบียนวันลาของ ${esc(p.name)}">${esc(p.name)}</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-person]");if(b)openPerson(+b.dataset.person)});
+function openPersonFromList(el){if(el)openPerson(+el.dataset.pid)}
+function openPerson(pid){curPid=pid;$("#q").value="";go("person");renderPList();renderPerson();
+  const on=$("#plist .pitem.on"),box=$("#plist");if(on&&box)box.scrollTop+=on.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight/3}
+$("#weekList").onclick=e=>openPersonFromList(e.target.closest(".item.go"));
+$("#weekList").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const el=e.target.closest(".item.go");if(el){e.preventDefault();openPersonFromList(el)}}};
 $("#wDiv").onchange=renderWeek;
 
 /* ================= PERSON ================= */
@@ -1588,6 +1606,7 @@ function renderPerson(){
   const mb=$(".calbox[data-show=mine]");if(mb.offsetParent)renderCal(mb);
   $("#v-person .split").style.gridTemplateColumns=ROLE==="user"?"1fr":"";
   $("#v-person .split>.card").style.display=ROLE==="user"?"none":"";
+  $("#btnRepFor").textContent=ROLE==="user"?"รายงานการลาของฉัน":"รายงานการลาของคนนี้";
   $("#btnNewFor").textContent=ROLE==="user"?"+ ยื่นใบลา":"+ บันทึกใบลาให้คนนี้";
   $("#v-person .pagehead h2").textContent=ROLE==="user"?"ข้อมูลการลาของฉัน":"ทะเบียนวันลารายบุคคล";
   const p=P.find(p=>p.id===curPid);
@@ -1635,6 +1654,17 @@ document.addEventListener("click",async e=>{
   if(r)api("void",{no:x.no,reason:r});
 });
 $("#q").oninput=renderPList;
+// ทะเบียนรายบุคคล → หน้ารายงานการลา เลือกคนนี้ให้แล้ว (ทั้งปีงบประมาณ ทุกประเภท แยกรายครั้ง) พิมพ์/PDF/Excel ต่อได้
+$("#btnRepFor").onclick=()=>{
+  if(ROLE==="checker"){
+    rpInit();RP.pick.clear();RP.pick.add(curPid);$("#rq").value="";
+    const [f,t]=rpRange("fy");$("#rFrom").value=f;$("#rTo").value=t;
+    $$("#rTypes input").forEach(i=>i.checked=true);
+    [["rQ","fy"],["rScope","pick"],["rSt","ok"],["rLay","each"]].forEach(([n,v])=>$(`input[name=${n}][value=${v}]`).checked=true);
+    rpPickList();
+  }
+  go("report");
+};
 $("#btnNewFor").onclick=()=>{$("#fPerson").value=curPid;onPerson();go("new")};
 
 /* ================= NEW LEAVE ================= */
@@ -1741,7 +1771,7 @@ function renderTrack(){
     const c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));const n=c.steps.length;const step=x.st==="wait"?(x.ref?Math.max(1,x.step):x.step):n; // ใบขอยกเลิกไม่มีขั้นตรวจสอบ → รอบันทึกผลได้เลย
     const dots=c.steps.map((s,i)=>`<i class="${i<step?"done":i===step&&x.st==="wait"?"cur":""}" title="${s.r}"></i>`).join("");
     const typ=x.ref?`<span class="chip" style="background:#ececec;color:#555">ขอยกเลิก</span> <span class="note">${TYPES[o.t].n} · อ้างอิง ${x.ref}</span>`:`<span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span>${lateChip(x)}`;
-    return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${PEND.has(x.no)?'<span class="st draft">กำลังบันทึก…</span>':stOf(x)}${FAILED.has(x.no)&&x.st==="wait"?`<div class="note" style="color:var(--error)">${esc(FAILED.get(x.no))}</div>`:""}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
+    return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${nameLk(p)}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${PEND.has(x.no)?'<span class="st draft">กำลังบันทึก…</span>':stOf(x)}${FAILED.has(x.no)&&x.st==="wait"?`<div class="note" style="color:var(--error)">${esc(FAILED.get(x.no))}</div>`:""}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
     <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${PEND.has(x.no)?"":!x.ref&&((x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x)))?`<button class="btn gold sm" data-chk="${x.no}">ตรวจแล้ว</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`:""} ${x.ref||PEND.has(x.no)?"":cxBtn(x)}</td></tr>`}).join("");
   $$("#tBody [data-ret]").forEach(b=>b.onclick=()=>returnLeave(b.dataset.ret));
   $$("#tBody [data-print]").forEach(b=>b.onclick=()=>{printNo=b.dataset.print;go("print")});
@@ -1750,7 +1780,7 @@ function renderTrack(){
   $$("#tBody [data-chk]").forEach(b=>b.onclick=()=>checkLeave(b.dataset.chk));
 }
 function voidRow(x,p){
-  return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${p.name}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td><span class="chip" style="background:#fdecea;color:#9b2c22">บันทึกผิด</span> <span class="note">${TYPES[x.t].n} · อ้างอิง ${x.ref}</span></td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>-</td><td><div class="note">แก้โดย ${esc(x.resBy)}<br>เหตุผล: ${esc(x.reason)}</div></td><td><span class="st ok">แก้ไขแล้ว</span></td><td></td></tr>`;
+  return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${nameLk(p)}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td><span class="chip" style="background:#fdecea;color:#9b2c22">บันทึกผิด</span> <span class="note">${TYPES[x.t].n} · อ้างอิง ${x.ref}</span></td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>-</td><td><div class="note">แก้โดย ${esc(x.resBy)}<br>เหตุผล: ${esc(x.reason)}</div></td><td><span class="st ok">แก้ไขแล้ว</span></td><td></td></tr>`;
 }
 function checkLeave(no){const x=findAny(no);
   if(x.pid===ME){toast("ห้ามตรวจใบลาของตัวเอง — ให้ผู้ตรวจสอบคนอื่นเป็นผู้ตรวจ");return}
