@@ -1044,6 +1044,8 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
       <div class="field" id="sfContractWrap"><label>ระยะเวลาสัญญาจ้าง (เดือน)</label><select class="inp" id="sfContract"><option value="12">12 เดือน (ลาป่วยได้ 15 วัน)</option><option value="9">9 เดือนขึ้นไป (8 วัน)</option><option value="6">6 เดือนขึ้นไป (6 วัน)</option><option value="3">ต่ำกว่า 6 เดือน (4 วัน)</option></select></div>
       <div class="field" id="sfChkWrap"><label><input type="checkbox" id="sfChk"> เป็นผู้ตรวจสอบ (งานการเจ้าหน้าที่)</label>
         <div class="hint" id="sfChkHint">เห็นข้อมูลทุกคน ตรวจ/ส่งคืนใบลา บันทึกผล และจัดการข้อมูลได้ · ไม่เปลี่ยนตำแหน่งในสายเสนอใบลา (เช่น หัวหน้าฝ่ายยังเป็นหัวหน้าฝ่าย) · มีผลเมื่อผู้นั้นเข้าสู่ระบบใหม่</div></div>
+      <div class="field" id="sfAsstWrap"><label><input type="checkbox" id="sfAsst"> เป็นผู้ช่วยตรวจสอบ (ลงนามไม่ได้)</label>
+        <div class="hint">สำหรับพนักงานจ้างที่ช่วยงานการเจ้าหน้าที่ · เห็นข้อมูลทุกคน ตรวจเบื้องต้น ส่งคืน พิมพ์ และบันทึกผลได้ · ช่องผู้ตรวจสอบเป็นชื่อพนักงานเทศบาลที่เลือก ให้ลงนามด้วยปากกา · แก้สถิติ ข้อมูลบุคลากร และลายเซ็นไม่ได้</div></div>
       <div class="btns"><button class="btn pri" id="sfSave">บันทึกข้อมูลบุคลากร</button><button class="btn ghost" id="sfResetPw" style="display:none">รีเซ็ตรหัสผ่านเป็นค่าเริ่มต้น</button></div>
       <p class="note">ช่วงนำร่อง ระบบวันลาถือสำเนาทะเบียนบุคลากรของตัวเอง — เพิ่ม/ย้าย/ออก ให้แก้ทะเบียนกลางในแอปงานการเจ้าหน้าที่ด้วย</p>
     </div></div>
@@ -1194,6 +1196,8 @@ let HOLI={}, ORG={}, DIVHEAD={}, DIVBASE=null, ACT=[], PALAD={name:"",pos:"ป�
 let CHECKER={name:"",pos:""}; // ผู้ตรวจสอบที่เข้าสู่ระบบ
 let P=[], L=[], CX=[], LOGIN_LIST=[], SETTINGS={LATE_MAX:30}, STAFF_TOTAL=0;
 let TOKEN=null, ACCT_ROLE="user", MUST_CHANGE=false;
+let ASST=false; // ผู้ช่วยตรวจสอบ: ใช้หน้าจอของผู้ตรวจสอบ แต่ตรวจได้แค่เบื้องต้น (พนักงานเทศบาลลงนามด้วยปากกา) และแก้ฐานข้อมูลไม่ได้
+const deskName=()=>ASST?"ผู้ช่วยตรวจสอบ":"ผู้ตรวจสอบ";
 let ADJ=[], STATS_ADMIN=false; // ปรับสถิติวันลา (วัน/ครั้งที่ไม่มีใบลาในระบบ) · ผู้ดูแลสถิติวันลาคนเดียวที่แก้ได้
 const TYPES={
   sick:{n:"ลาป่วย",cls:"sick",quota:60,work:true},
@@ -1221,7 +1225,7 @@ const fixL=(l,cx)=>l.map(x=>{if(x.st!=="cancel"||x.to>=x.from)return x;
 function applyData(d){
   TODAY=pd(d.today);P=d.P;L=fixL(d.L,d.CX);CX=d.CX;HOLI=d.HOLI||{};ORG=d.ORG||{};DIVHEAD=d.DIVHEAD||{};DIVBASE=d.DIVBASE||null;ACT=d.ACT||[];
   if(d.PALAD)PALAD=d.PALAD;if(d.NAYOK)NAYOK=d.NAYOK;SETTINGS=d.settings||SETTINGS;STAFF_TOTAL=d.staffTotal||P.length;
-  ME=d.me;ACCT_ROLE=d.role;MUST_CHANGE=!!d.mustChange;
+  ME=d.me;ASST=d.role==="asst";ACCT_ROLE=ASST?"checker":d.role;MUST_CHANGE=!!d.mustChange;
   ADJ=d.ADJ||[];STATS_ADMIN=!!d.statsAdmin;
   const sfc=$("#sfCarry");if(sfc){sfc.disabled=!STATS_ADMIN;sfc.title=STATS_ADMIN?"":"แก้ได้เฉพาะผู้ดูแลสถิติวันลา"}
   const me=P.find(p=>p.id===ME);if(me&&ACCT_ROLE==="checker")CHECKER={name:me.name,pos:me.pos+(me.lvl||"")};
@@ -1471,7 +1475,7 @@ window.addEventListener("popstate",e=>{
 function goBack(){history.length>1&&history.state?history.back():go(ROLE==="user"?"person":"home")}
 $$(".nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
 $("#bell").onclick=()=>go("track");
-$("#navCard").onclick=()=>{if(ROLE==="checker")window.open("https:\/\/uthaicity.github.io/hr/","_blank","noopener");else go("new")};
+$("#navCard").onclick=()=>{if(ROLE==="checker"&&!ASST)window.open("https:\/\/uthaicity.github.io/hr/","_blank","noopener");else go("new")};
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 
 /* ================= ตรวจสอบในระบบ → ปลดล็อกการพิมพ์ (สเปกข้อ 7.1) ================= */
@@ -1518,7 +1522,7 @@ function renderHome(){
   if(tg23) al.push(["warn","⚠",`<b>พนักงานจ้างตามภารกิจ ${tg23} ราย</b> ลาป่วยรวมลากิจตั้งแต่ 20 วัน (เกณฑ์ 23 วัน มีผลต่อการเลื่อนค่าจ้าง)`]);
   if(printedWait) al.push(["info","ℹ",`<b>ใบลา ${printedWait} ฉบับ</b> ตรวจแล้ว ยังไม่ได้บันทึกผลการพิจารณา`]);
   if(cxN) al.push(["warn","⚠",`<b>คำขอยกเลิกวันลา ${cxN} รายการ</b> ยังไม่ได้บันทึกผล — ยอดวันลายังนับใบลาเดิมอยู่ <button class="btn ghost sm" data-go="track">เปิดดู</button>`]);
-  if(noStart) al.push(["err","!",`<b>ยังไม่มีวันบรรจุ / วันเริ่มจ้าง ${noStart} ราย</b> — แก้ได้ที่เมนูจัดการ › บุคลากร`]);
+  if(noStart) al.push(["err","!",`<b>ยังไม่มีวันบรรจุ / วันเริ่มจ้าง ${noStart} ราย</b> — ${ASST?"แจ้งผู้ตรวจสอบให้เพิ่มข้อมูล":"แก้ได้ที่เมนูจัดการ › บุคลากร"}`]);
   if(mis) al.push(["err","!",`<b>ยังไม่ยืนยันอายุราชการ 10 ปี ${mis} ราย</b> — ระบบใช้เพดานสะสม 20 วันไปก่อน`]);
   $("#chkAlerts").innerHTML=al.map(([c,i,s])=>`<div class="alert ${c}"><span>${i}</span><div>${s}</div></div>`).join("")||`<p class="note">ไม่มีเรื่องต้องติดตาม</p>`;
   renderWeek();
@@ -1643,7 +1647,7 @@ function cxBtn(x){
   if(x.st==="wait") return `<button class="btn ghost sm" data-cx="${x.no}">ถอนใบลา</button>`;
   if(x.st!=="ok") return "";
   return (x.to>=iso(TODAY)&&!cxPending(x.no)?`<button class="btn ghost sm" data-cx="${x.no}">ขอยกเลิก</button> `:"")
-    +(ROLE==="checker"&&x.pid!==ME&&fyOf(x.from)>=CUR_FY()?`<button class="btn ghost sm" data-void="${x.no}" title="เจ้าหน้าที่ลงใบลานี้ผิด — ยกเลิกรายการและคืนยอดวันลา">บันทึกผิด</button>`:"");
+    +(ROLE==="checker"&&!ASST&&x.pid!==ME&&fyOf(x.from)>=CUR_FY()?`<button class="btn ghost sm" data-void="${x.no}" title="เจ้าหน้าที่ลงใบลานี้ผิด — ยกเลิกรายการและคืนยอดวันลา">บันทึกผิด</button>`:"");
 }
 const cxNote=x=>(cxPending(x.no)?`<div class="note" style="color:var(--warn)">มีคำขอยกเลิกรออนุมัติ</div>`:"")+(x.cxNote?`<div class="note">${esc(x.cxNote)}</div>`:"");
 /* แก้รายการบันทึกผิด: ผู้ตรวจสอบใส่เหตุผล → ใบลาเป็น "ยกเลิกแล้ว" และคืนยอดทันที (ไม่ลบประวัติ) */
@@ -1754,6 +1758,7 @@ async function saveDraft(andPrint){
   if(!r)return;
   $("#fReason").value="";
   const rec=L.find(x=>x.no===r.ref);
+  if(ASST&&andPrint&&ROLE==="checker"&&rec&&rec.pid!==ME){printNo=rec.no;go("print");return}
   if(ROLE==="user"||!rec||!rec.step){go(ROLE==="user"?"person":"track");return}
   if(andPrint){printNo=rec.no;go("print")} else go("track");
 }
@@ -1771,8 +1776,8 @@ function renderTrack(){
     const c=chainFor(p,o.t,x.ref?x.origD:x.d,atOf(x));const n=c.steps.length;const step=x.st==="wait"?(x.ref?Math.max(1,x.step):x.step):n; // ใบขอยกเลิกไม่มีขั้นตรวจสอบ → รอบันทึกผลได้เลย
     const dots=c.steps.map((s,i)=>`<i class="${i<step?"done":i===step&&x.st==="wait"?"cur":""}" title="${s.r}"></i>`).join("");
     const typ=x.ref?`<span class="chip" style="background:#ececec;color:#555">ขอยกเลิก</span> <span class="note">${TYPES[o.t].n} · อ้างอิง ${x.ref}</span>`:`<span class="chip ${TYPES[x.t].cls}">${TYPES[x.t].n}</span>${lateChip(x)}`;
-    return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${nameLk(p)}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${PEND.has(x.no)?'<span class="st draft">กำลังบันทึก…</span>':stOf(x)}${FAILED.has(x.no)&&x.st==="wait"?`<div class="note" style="color:var(--error)">${esc(FAILED.get(x.no))}</div>`:""}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
-    <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${PEND.has(x.no)?"":!x.ref&&((x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x)))?`<button class="btn gold sm" data-chk="${x.no}">ตรวจแล้ว</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`:""} ${x.ref||PEND.has(x.no)?"":cxBtn(x)}</td></tr>`}).join("");
+    return `<tr><td>${x.no}</td><td><div class="who" style="font-weight:600">${nameLk(p)}</div><div class="meta" style="font-size:12.5px;color:var(--muted)">${p.type}</div></td><td>${typ}</td><td>${range(x.from,x.to)}</td><td class="num">${fmt(x.d)}</td><td>${c.steps[n-1].r}</td><td><div class="steps">${dots}</div>${x.st==="wait"?`<div class="note">อยู่ที่ ${c.steps[Math.min(step,n-1)].r}${x.preBy?` · ตรวจเบื้องต้นโดย ${x.preBy} · ผู้ลงนาม ${x.checkedBy}`:x.checkedBy?` · ตรวจแล้วโดย ${x.checkedBy}`:""}</div>`:""}</td><td>${PEND.has(x.no)?'<span class="st draft">กำลังบันทึก…</span>':stOf(x)}${FAILED.has(x.no)&&x.st==="wait"?`<div class="note" style="color:var(--error)">${esc(FAILED.get(x.no))}</div>`:""}${x.ref?"":cxNote(x)}${x.returned?`<div class="note" style="color:var(--error)">เหตุผล: ${x.returned.reason}</div>`:""}${x.checkedBy&&!isFresh(x)?`<div class="note" style="color:var(--error)">สถิติเปลี่ยนหลังตรวจ — ต้องตรวจใหม่</div>`:""}</td>
+    <td style="white-space:nowrap">${x.st==="cancel"||x.st==="returned"?"":`<button class="btn ghost sm" data-print="${x.no}">พิมพ์</button>`} ${PEND.has(x.no)?"":!x.ref&&((x.st==="wait"&&x.step===0)||(x.checkedBy&&!isFresh(x)))?`<button class="btn gold sm" data-chk="${x.no}">${ASST?"ตรวจเบื้องต้น":"ตรวจแล้ว"}</button> <button class="btn ghost sm" data-ret="${x.no}">ส่งคืนแก้ไข</button>`:x.st==="wait"?(x.pid===ME?`<span class="note">ใบลาของท่านเอง ให้เจ้าหน้าที่คนอื่นบันทึกผล</span>`:`<button class="btn pri sm" data-res="${x.no}">บันทึกผล</button>`):""} ${x.ref||PEND.has(x.no)?"":cxBtn(x)}</td></tr>`}).join("");
   $$("#tBody [data-ret]").forEach(b=>b.onclick=()=>returnLeave(b.dataset.ret));
   $$("#tBody [data-print]").forEach(b=>b.onclick=()=>{printNo=b.dataset.print;go("print")});
   $$("#tBody [data-res]").forEach(b=>b.onclick=()=>openRes(b.dataset.res));
@@ -1784,6 +1789,7 @@ function voidRow(x,p){
 }
 function checkLeave(no){const x=findAny(no);
   if(x.pid===ME){toast("ห้ามตรวจใบลาของตัวเอง — ให้ผู้ตรวจสอบคนอื่นเป็นผู้ตรวจ");return}
+  if(ASST){printNo=no;go("print");return}   // ผู้ช่วยต้องเลือกผู้ลงนามก่อน → ทำที่หน้าพิมพ์
   return api("check",{no});}
 async function returnLeave(no){const r=await ask(`ส่งคืนใบลา ${no} ให้ผู้ลาแก้ไข`,"เหตุผลที่ส่งคืน");if(!r)return;return api("return",{no,reason:r});}
 $$("#tFilters button").forEach(b=>b.onclick=()=>{tf=b.dataset.f;$$("#tFilters button").forEach(x=>x.classList.toggle("on",x===b));renderTrack()});
@@ -1808,7 +1814,7 @@ function openCx(no){
   else{
     if(x.from>t) k.push(["full","ยกเลิกทั้งหมด"]);
     k.push(["part","ยกเลิกบางวัน (เฉพาะวันที่ยังไม่ได้หยุด)"]);
-    if(ROLE==="checker"&&["vac","biz"].includes(x.t)&&x.from<=t) k.push(["recall","เรียกตัวกลับปฏิบัติราชการ (ผู้บังคับบัญชาสั่ง)"]);
+    if(ROLE==="checker"&&!ASST&&["vac","biz"].includes(x.t)&&x.from<=t) k.push(["recall","เรียกตัวกลับปฏิบัติราชการ (ผู้บังคับบัญชาสั่ง)"]);
     if(["mat","ord"].includes(x.t)) k.push(["convert",x.t==="mat"?"ไม่ได้คลอดตามกำหนด":"ไม่ได้อุปสมบทตามที่ขอ"]);
   }
   $("#cxInfo").innerHTML=`<span>📄</span><div><b>${x.no}</b> · ${P.find(p=>p.id===x.pid).name}<br>${TYPES[x.t].n} ${thFull(x.from)}${x.to!==x.from?` – ${thFull(x.to)}`:""} (${fmt(x.d)} วัน) · ${x.st==="wait"?"รอผลอนุมัติ":"อนุญาตแล้ว"}</div>`;
@@ -1913,6 +1919,12 @@ $("#adjOk").onclick=e=>{
   const pl={pid:p.id,fy,items};if(!isEmp(p)&&fy===CUR_FY())pl.carry=+$("#adjCarry").value||0;
   api("adjStats",pl).then(r=>{if(r)$("#adjDlg").close()});
 };
+// รายชื่อพนักงานเทศบาลที่ลงนามช่องผู้ตรวจสอบได้ (ไม่ใช่เจ้าของใบลา) — จำคนที่เลือกล่าสุดไว้ให้
+let lastSigner=0;
+function signerSel(x){
+  const o=P.filter(p=>p.chk&&p.id!==x.pid),cur=x.preBy?o.find(p=>p.name===x.checkedBy):null,v=cur?cur.id:lastSigner;
+  return `<select class="inp" id="plSigner" aria-label="ผู้ลงนามในช่องผู้ตรวจสอบ" style="width:auto;max-width:260px"><option value="">เลือกผู้ลงนาม</option>${o.map(p=>`<option value="${p.id}" ${p.id===v?"selected":""}>${esc(p.name)}</option>`).join("")}</select>`;
+}
 function renderPrint(){
   // ลายเซ็นผู้ตรวจสอบโหลดครั้งแรกที่เปิดหน้านี้ แล้ววาดแบบฟอร์มใหม่
   if(SIGS===null)loadSigs().then(()=>{if(curView==="print")renderPrint()});
@@ -1970,13 +1982,13 @@ function renderPrint(){
   const chkBy=x.checkedBy?{name:x.checkedBy}:null;
   let checker, vbox="";
   if(chkBy){
-    const es=ESIGN_TYPES.includes(x.t)&&!(x.t==="biz"&&/เลี้ยงดูบุตร/.test(x.reason||""));
+    const es=!x.preBy&&ESIGN_TYPES.includes(x.t)&&!(x.t==="biz"&&/เลี้ยงดูบุตร/.test(x.reason||""));
     const pos=x.checkedPos||"";
     const row=(lb,v,sx="",cls="")=>`<span class="lb">${lb}</span><span class="fx ${cls}">${v}</span><span class="sx">${sx}</span>`;
     const dt=pd(x.checkedAt.slice(0,10));
     const sg=es&&SIGS&&SIGS[chkBy.name]; // ลายเซ็นที่บันทึกไว้ (หน้า "ลายเซ็นผู้ตรวจสอบ") → ใช้แทนชื่อตัวเอียง
     checker=`<div style="margin-top:${sg?3:0}mm"><div class="sig"><span class="sgap"></span>${row("(ลงชื่อ)",es?(sg?`<img class="sigimg" src="${sg}" alt="ลายมือชื่อ ${esc(chkBy.name)}">`:chkBy.name.replace(PREFIX,"")):"","ผู้ตรวจสอบ",es?(sg?"esig hasimg":"esig"):"")}${es?`<span></span><span class="esn">(ลงนามอิเล็กทรอนิกส์)</span><span></span>`:""}${row("(",chkBy.name,")")}${row("(ตำแหน่ง)",pos)}${row("วันที่",es?`${dt.getDate()} ${MS[dt.getMonth()]} ${be(dt)}`:"")}</div></div>`;
-    vbox=`<div class="vbox"><div class="qr">${qrSvg(`ตรวจสอบใบลา ${x.no}|รหัส ${x.vcode}|${chkBy.name}|${x.checkedAt}`)}</div><div>ตรวจสอบโดย งานการเจ้าหน้าที่ สำนักปลัดเทศบาล<br>เมื่อ ${fmtTime(x.checkedAt)} · เลขที่ใบลา ${x.no}<br>รหัสตรวจสอบ <b style="white-space:nowrap">${x.vcode}</b></div></div>`;
+    vbox=`<div class="vbox"><div class="qr">${qrSvg(`${x.preBy?"ตรวจเบื้องต้นใบลา":"ตรวจสอบใบลา"} ${x.no}|รหัส ${x.vcode}|${x.preBy||chkBy.name}|${x.checkedAt}`)}</div><div>${x.preBy?`ตรวจเบื้องต้นโดย ${esc(x.preBy)}`:"ตรวจสอบโดย งานการเจ้าหน้าที่ สำนักปลัดเทศบาล"}<br>เมื่อ ${fmtTime(x.checkedAt)} · เลขที่ใบลา ${x.no}<br>รหัสตรวจสอบ <b style="white-space:nowrap">${x.vcode}</b></div></div>`;
   } else {
     checker=sigBlock("","",true,"ผู้ตรวจสอบ");
   }
@@ -2012,8 +2024,14 @@ function renderPrint(){
   // ผู้ตรวจสอบตรวจ/ส่งคืนได้จากหน้านี้เลย ไม่ต้องย้อนไปหน้าติดตามผล
   const canAct=ROLE==="checker"&&!ok&&x.st!=="returned"&&x.st!=="cancel";
   $("#printLock").innerHTML=ok?"":`<div class="printlock" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">🔒 ${x.checkedBy?"สถิติการลาเปลี่ยนหลังการตรวจ — ต้องตรวจใหม่ก่อนพิมพ์":x.st==="returned"?"ใบลานี้ถูกส่งคืนให้แก้ไข":"ใบลานี้ยังไม่ผ่านการตรวจสอบจากงานการเจ้าหน้าที่"}${lockUser?" · ดูตัวอย่างได้ แต่ยังพิมพ์ไม่ได้":""}
-    ${canAct?(x.pid===ME?`<span style="font-weight:500">· ใบลาของท่านเอง ให้ผู้ตรวจสอบคนอื่นตรวจ</span>`:`<span style="margin-left:auto;display:flex;gap:8px"><button class="btn gold sm" id="plChk">✓ ตรวจแล้ว</button><button class="btn ghost sm" id="plRet">ส่งคืนแก้ไข</button></span>`):""}</div>`;
-  if($("#plChk")) $("#plChk").onclick=()=>checkLeave(x.no);
+    ${canAct?(x.pid===ME?`<span style="font-weight:500">· ใบลาของท่านเอง ให้ผู้ตรวจสอบคนอื่นตรวจ</span>`:`<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${ASST?signerSel(x):""}<button class="btn gold sm" id="plChk">✓ ${ASST?"ตรวจเบื้องต้นแล้ว":"ตรวจแล้ว"}</button><button class="btn ghost sm" id="plRet">ส่งคืนแก้ไข</button></span>`):""}</div>`;
+  // ผู้ช่วยตรวจเบื้องต้นแล้ว → บอกว่าต้องให้ใครลงนามด้วยปากกา (ผู้ช่วยเปลี่ยนผู้ลงนามได้จนกว่าจะบันทึกผล)
+  if(ok&&x.preBy&&x.st==="wait") $("#printLock").innerHTML=`<div class="alert info" style="margin:0;align-items:center;flex-wrap:wrap"><span>✍</span><div style="flex:1;min-width:240px"><b>พิมพ์แล้วให้ ${esc(x.checkedBy)} ลงนามและลงวันที่ด้วยปากกา</b> ในช่องผู้ตรวจสอบ ก่อนเสนอผู้บังคับบัญชา · ตรวจเบื้องต้นโดย ${esc(x.preBy)}</div>${ASST&&ROLE==="checker"&&x.pid!==ME?`<span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${signerSel(x)}<button class="btn ghost sm" id="plChk">เปลี่ยนผู้ลงนาม</button></span>`:""}</div>`;
+  if($("#plSigner")) $("#plSigner").onchange=e=>{lastSigner=+e.target.value};
+  if($("#plChk")) $("#plChk").onclick=()=>{
+    if(!ASST)return checkLeave(x.no);
+    const s=+$("#plSigner").value;if(!s){toast("เลือกผู้ลงนามก่อน");$("#plSigner").focus();return}
+    api("precheck",{no:x.no,signer:s})};
   if($("#plRet")) $("#plRet").onclick=()=>returnLeave(x.no);
 }
 // แบบพิมพ์ตายตัว 16pt: ข้อความยาวเกินช่อง → ย่อเฉพาะช่องนั้น · ผู้บังคับบัญชามากจนล้นแผ่น → ย่อเฉพาะส่วนลงนามด้านล่าง
@@ -2354,23 +2372,23 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");i
 function setRole(r){
   if(r==="checker"&&ACCT_ROLE!=="checker") r="user";   // สิทธิจริงตรวจที่เซิร์ฟเวอร์อีกชั้น
   ROLE=r;
-  $$(".nav button").forEach(b=>b.style.display=b.dataset.roles.split(" ").includes(r)?"":"none");
+  $$(".nav button").forEach(b=>b.style.display=b.dataset.roles.split(" ").includes(r)&&!(ASST&&["sign","manage"].includes(b.dataset.v))?"":"none");
   $$("[data-label-user]").forEach(s=>s.textContent=s.dataset["label"+(r==="user"?"User":"Checker")]);
   const me=P.find(p=>p.id===ME);
   $("#ucAv").innerHTML=avatar(me);
   const isChk=ACCT_ROLE==="checker";
   // บทบาท (ผู้ลา/ผู้ตรวจสอบ) แสดงเฉพาะเจ้าหน้าที่งานการเจ้าหน้าที่ — ผู้ลาทั่วไปเห็นแค่ชื่อ
-  $("#ucTxt").textContent=isChk?`${me.name} · ${r==="user"?"มุมมองผู้ลา":"ผู้ตรวจสอบ"}`:me.name;
-  $("#acctWho").innerHTML=`<b>${esc(me.name)}</b>${esc(me.pos)}`+(isChk?` · ผู้ตรวจสอบ<br>ขณะนี้อยู่ในมุมมอง: <b style="display:inline">${r==="user"?"ผู้ลา (ข้อมูลของฉัน)":"ผู้ตรวจสอบ"}</b>`:"");
+  $("#ucTxt").textContent=isChk?`${me.name} · ${r==="user"?"มุมมองผู้ลา":deskName()}`:me.name;
+  $("#acctWho").innerHTML=`<b>${esc(me.name)}</b>${esc(me.pos)}`+(isChk?` · ${deskName()}<br>ขณะนี้อยู่ในมุมมอง: <b style="display:inline">${r==="user"?"ผู้ลา (ข้อมูลของฉัน)":deskName()}</b>`:"");
   $("#actSwitch").style.display=isChk?"":"none";
-  $("#actSwitch").textContent=r==="checker"?"👤 สลับเป็นมุมมองผู้ลา (ข้อมูลของฉัน)":"🛡 กลับไปมุมมองผู้ตรวจสอบ";
+  $("#actSwitch").textContent=r==="checker"?"👤 สลับเป็นมุมมองผู้ลา (ข้อมูลของฉัน)":"🛡 กลับไปมุมมอง"+deskName();
   if($("#fPerson_in"))$("#fPerson_in").disabled=r==="user";
   $("#fPerson").disabled=r==="user"; if(r==="user"){$("#fPerson").value=ME;onPerson()}
   $("#btnSave").style.display=r==="user"?"none":"";
-  $("#btnSavePrint").lastChild.textContent=r==="user"?"ยื่นใบลา (ส่งให้งานการเจ้าหน้าที่ตรวจสอบ)":"บันทึกและพิมพ์แบบฟอร์ม";
+  $("#btnSavePrint").lastChild.textContent=r==="user"?"ยื่นใบลา (ส่งให้งานการเจ้าหน้าที่ตรวจสอบ)":ASST?"บันทึกและตรวจเบื้องต้น":"บันทึกและพิมพ์แบบฟอร์ม";
   $("#v-new .pagehead h2").textContent=r==="user"?"ยื่นใบลา":"บันทึกใบลา";
   $("#bell").style.display=r==="checker"?"":"none";
-  $("#navCard").innerHTML=r==="checker"?`<b>แอปงานการเจ้าหน้าที่</b><small>ทะเบียนบุคลากร อัตรากำลัง คลังเอกสาร</small><span class="go">เปิดแอปงานการเจ้าหน้าที่ ↗</span>`:`<b>ต้องการยื่นใบลา?</b><small>กรอกแบบฟอร์ม ระบบตรวจสิทธิและคำนวณวันลาให้</small><span class="go">ยื่นใบลา</span>`;
+  $("#navCard").innerHTML=r==="checker"&&!ASST?`<b>แอปงานการเจ้าหน้าที่</b><small>ทะเบียนบุคลากร อัตรากำลัง คลังเอกสาร</small><span class="go">เปิดแอปงานการเจ้าหน้าที่ ↗</span>`:`<b>ต้องการยื่นใบลา?</b><small>กรอกแบบฟอร์ม ระบบตรวจสิทธิและคำนวณวันลาให้</small><span class="go">ยื่นใบลา</span>`;
   printNo=null; renderPerson();
   const cur=$(".nav button[aria-current=page]");
   go(cur&&cur.style.display!=="none"?cur.dataset.v:"person");
@@ -2437,7 +2455,7 @@ $("#userchip").onclick=e=>{e.stopPropagation();$("#acctMenu").classList.toggle("
 document.addEventListener("click",e=>{if(!e.target.closest(".acct"))$("#acctMenu").classList.remove("on")});
 $$("#acctMenu [data-act]").forEach(b=>b.onclick=()=>{$("#acctMenu").classList.remove("on");const a=b.dataset.act;
   if(a==="out")logout();else if(a==="pw")openPw();
-  else{const r=ROLE==="checker"?"user":"checker";setRole(r);go(r==="user"?"person":"home");toast(r==="user"?"มุมมองผู้ลา — ข้อมูลการลาของท่านเอง":"กลับสู่มุมมองผู้ตรวจสอบ")}});
+  else{const r=ROLE==="checker"?"user":"checker";setRole(r);go(r==="user"?"person":"home");toast(r==="user"?"มุมมองผู้ลา — ข้อมูลการลาของท่านเอง":"กลับสู่มุมมอง"+deskName())}});
 function forceLogout(){TOKEN=null;store.set("leave.token",null);P=[];L=[];CX=[];showLogin()}
 function logout(){if(TOKEN)gs("apiLogout",TOKEN).catch(()=>{});forceLogout()}
 function showLogin(){document.body.classList.add("locked");$("#pwBanner").style.display="none";lgPick=null;
@@ -2468,13 +2486,13 @@ $("#pwOk").onclick=async e=>{
 const DIVS0=["สำนักปลัดเทศบาล","กองคลัง","กองช่าง","กองสาธารณสุขและสิ่งแวดล้อม","กองยุทธศาสตร์และงบประมาณ","กองการศึกษา","กองการประปา","กองสวัสดิการสังคม","หน่วยตรวจสอบภายใน"];
 let editId=null;
 function renderManage(){
-  if(ACCT_ROLE!=="checker")return;
+  if(ACCT_ROLE!=="checker"||ASST)return;
   const divs=[...new Set([...DIVS0,...P.map(p=>p.div).filter(Boolean)])];
   const cur=$("#sfDiv").value;$("#sfDiv").innerHTML=divs.map(d=>`<option>${esc(d)}</option>`).join("");if(cur)$("#sfDiv").value=cur;
   const q=$("#mq").value.trim();
   const rows=P.filter(p=>!q||[p.name,p.pos,p.div].join(" ").includes(q));
   $("#mCount").textContent=`ในระบบวันลา ${P.length} คน`;
-  $("#mBody").innerHTML=rows.map(p=>`<tr><td><div style="font-weight:600">${p.name}${p.chk?` <span class="st ok" title="ผู้ตรวจสอบ (งานการเจ้าหน้าที่)">ผู้ตรวจสอบ</span>`:""}</div><div class="note">${p.pos} · ${p.div}</div></td><td><span class="note">${p.type}</span></td><td>${p.start?thShort(p.start):`<span style="color:var(--error);font-size:13px">ยังไม่มี</span>`}</td><td>${tenBadge(p)}</td><td class="num">${isEmp(p)?"-":p.carry}</td><td><button class="btn ghost sm" data-edit="${p.id}">แก้ไข</button></td></tr>`).join("");
+  $("#mBody").innerHTML=rows.map(p=>`<tr><td><div style="font-weight:600">${p.name}${p.chk?` <span class="st ok" title="ผู้ตรวจสอบ (งานการเจ้าหน้าที่)">ผู้ตรวจสอบ</span>`:p.asst?` <span class="st draft" title="ตรวจเบื้องต้นและพิมพ์ได้ ลงนามไม่ได้">ผู้ช่วยตรวจสอบ</span>`:""}</div><div class="note">${p.pos} · ${p.div}</div></td><td><span class="note">${p.type}</span></td><td>${p.start?thShort(p.start):`<span style="color:var(--error);font-size:13px">ยังไม่มี</span>`}</td><td>${tenBadge(p)}</td><td class="num">${isEmp(p)?"-":p.carry}</td><td><button class="btn ghost sm" data-edit="${p.id}">แก้ไข</button></td></tr>`).join("");
   $$("[data-edit]").forEach(b=>b.onclick=()=>editStaff(+b.dataset.edit));
   $("#holBody").innerHTML=Object.entries(HOLI).sort().map(([d,n])=>`<tr><td>${thFull(d)}</td><td>${DOW[pd(d).getDay()]}</td><td>${n}</td><td><button class="btn ghost sm" data-delhol="${d}">ลบ</button></td></tr>`).join("");
   $$("[data-delhol]").forEach(b=>b.onclick=()=>api("delHol",{date:b.dataset.delhol}));
@@ -2500,20 +2518,23 @@ function editStaff(id){
   $("#sfName").value=p.name;$("#sfType").value=p.type;$("#sfPos").value=p.pos;$("#sfLvl").value=p.lvl||"";$("#sfDiv").value=p.div;$("#sfFai").value=p.fai||"";$("#sfNgan").value=p.ngan||"";$("#sfStart").value=p.start||"";$("#sfCarry").value=p.carry;$("#sfContract").value=p.contract||12;
   $(`input[name=sfTen][value=${p.ten===true?"yes":p.ten===false?"no":"auto"}]`).checked=true;
   $("#sfResetPw").style.display="";
-  $("#sfChk").checked=!!p.chk;$("#sfChk").disabled=!!p.chkByRole||(p.id===ME&&!!p.chk);
+  $("#sfChk").checked=!!p.chk;$("#sfChk").disabled=!!p.chkByRole||(p.id===ME&&!!p.chk);$("#sfAsst").checked=!!p.asst;$("#sfAsst").disabled=$("#sfChk").disabled;
   $("#sfChkHint").dataset.extra=p.chkByRole?"เป็นผู้ตรวจสอบตามบทบาท (role) ในแผ่น Staff — แก้ได้ในแผ่นงานเท่านั้น":p.id===ME&&p.chk?"ถอนสิทธิของตัวเองไม่ได้ — ให้ผู้ตรวจสอบคนอื่นเป็นผู้ถอน":"";
   sfChkHint();
   sfSync();
 }
+// เลือกได้อย่างใดอย่างหนึ่ง
+$("#sfChk").onchange=()=>{if($("#sfChk").checked)$("#sfAsst").checked=false};
+$("#sfAsst").onchange=()=>{if($("#sfAsst").checked)$("#sfChk").checked=false};
 const SF_CHK_HINT=$("#sfChkHint").textContent;
 function sfChkHint(){const x=$("#sfChkHint").dataset.extra;$("#sfChkHint").textContent=x?x:SF_CHK_HINT}
 function sfSync(){const t=$("#sfType").value;$("#sfContractWrap").style.display=t==="พนักงานจ้างทั่วไป"?"":"none";$("#sfTenWrap").style.display=t.startsWith("พนักงานจ้าง")?"none":"";$("#sfCarry").disabled=t.startsWith("พนักงานจ้าง");$("#sfStartBe").textContent=$("#sfStart").value?thFull($("#sfStart").value):"";sfTenHint()}
 ["#sfType","#sfStart"].forEach(s=>$(s).oninput=sfSync);
-$("#sfNew").onclick=()=>{editId=null;$("#sfTitle").textContent="เพิ่มบุคลากรใหม่";["#sfName","#sfPos","#sfLvl","#sfFai","#sfNgan","#sfStart"].forEach(s=>$(s).value="");$("#sfCarry").value=0;$("input[name=sfTen][value=auto]").checked=true;$("#sfResetPw").style.display="none";$("#sfChk").checked=false;$("#sfChk").disabled=false;$("#sfChkHint").dataset.extra="";sfChkHint();sfSync()};
+$("#sfNew").onclick=()=>{editId=null;$("#sfTitle").textContent="เพิ่มบุคลากรใหม่";["#sfName","#sfPos","#sfLvl","#sfFai","#sfNgan","#sfStart"].forEach(s=>$(s).value="");$("#sfCarry").value=0;$("input[name=sfTen][value=auto]").checked=true;$("#sfResetPw").style.display="none";$("#sfChk").checked=$("#sfAsst").checked=false;$("#sfChk").disabled=$("#sfAsst").disabled=false;$("#sfChkHint").dataset.extra="";sfChkHint();sfSync()};
 $("#sfSave").onclick=async()=>{
   const v={id:editId,name:$("#sfName").value.trim(),type:$("#sfType").value,pos:$("#sfPos").value.trim(),lvl:$("#sfLvl").value.trim(),div:$("#sfDiv").value,fai:$("#sfFai").value.trim(),ngan:$("#sfNgan").value.trim(),start:$("#sfStart").value,carry:+$("#sfCarry").value||0,contract:+$("#sfContract").value};
   const tsel=$("input[name=sfTen]:checked").value; v.ten=tsel==="yes"?true:tsel==="no"?false:null;
-  if(!$("#sfChk").disabled) v.chk=$("#sfChk").checked;
+  if(!$("#sfChk").disabled){v.chk=$("#sfChk").checked;v.asst=$("#sfAsst").checked}
   if(!v.name||!v.pos){toast("กรุณากรอกชื่อและตำแหน่ง");return}
   if(!v.type.startsWith("พนักงานจ้าง")&&v.carry>carryCap({...v,ten:v.ten??undefined})){toast(`วันลาสะสมเกินเพดาน ${carryCap({...v,ten:v.ten??undefined})} วัน — ตรวจสอบอายุราชการ 10 ปี`);return}
   const r=await api("saveStaff",v);
