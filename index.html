@@ -777,6 +777,24 @@ dialog .ft{background:#fff;border-top-color:var(--sunk)}
 @media (max-width:1000px){#v-person .split{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){#v-person .plist{max-height:300px}}
 @media print{.side{display:none!important}main{padding:0!important}}
+/* ===== ขยายเต็มจอ: จอกว้างใช้พื้นที่ได้ถึง 1760px ===== */
+@media screen and (min-width:1101px){
+  .wrap,main .wrap{max-width:1760px}
+  /* การ์ดสถิติ: ลาพักผ่อนมีข้อความมากกว่าจึงกว้างกว่า และดันบรรทัด "ครั้งสุดท้าย" ลงล่างให้เสมอกัน */
+  #pdetail .grid.g3{grid-template-columns:1fr 1fr 1.45fr}
+  #pdetail .card.stat{display:flex;flex-direction:column}
+  #pdetail .card.stat .last{margin-top:auto}
+}
+@media screen and (min-width:1500px){
+  #v-person .split{grid-template-columns:380px minmax(0,1fr)}
+  /* รายชื่อยาวตามความสูงจอ และค้างอยู่กับที่ตอนเลื่อนดูประวัติ */
+  #v-person .split>.card{position:sticky;top:92px}
+  #v-person .plist{max-height:max(420px,calc(100vh - 230px))}
+  .split2{grid-template-columns:minmax(0,1fr) 440px}
+  .grid2{grid-template-columns:minmax(0,1fr) 380px}
+  /* รายชื่อผู้ลาหน้าแรกเรียงสองคอลัมน์เมื่อมีตั้งแต่ 2 คน */
+  #weekList:has(>.item:nth-child(2)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
 </style>
 </head>
 <body class="locked">
